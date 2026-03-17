@@ -1,0 +1,1812 @@
+<!DOCTYPE html>
+
+<html lang="ru" style="background:#f7f4ef;color-scheme:light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ПрофОриентир — Диагностика профессионального пути</title>
+<meta name="description" content="Профориентационная платформа для учеников 10–11 классов. Три методики: Климов, Голланд RIASEC, Карта интересов. Интегральный результат с рекомендациями профессий и университетов.">
+  <meta property="og:title" content="ПрофОриентир — Профориентационная диагностика">
+  <meta property="og:description" content="Пройди три теста и узнай свой профессиональный профиль, подходящие профессии и университеты.">
+  <meta property="og:type" content="website">
+  <meta name="theme-color" content="#ffffff">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎯</text></svg>">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   PROFORIENTATION PLATFORM — DARK THEME (explicit, no OS override)
+   ============================================================ */
+:root {
+  color-scheme: light;
+  --font-serif: "Cormorant Garamond", serif;
+  /* Backgrounds — warm white */
+  --bg:       #f7f4ef;
+  --bg2:      #ffffff;
+  --bg3:      #f0ece4;
+  --bg4:      #e8e2d8;
+  --bg5:      #ddd6c8;
+  /* Accent — warm amber, same as before */
+  --accent:   #9a6b2e;
+  --accent-d: #7a5020;
+  --accent-bg: rgba(154,107,46,.08);
+  --accent-border: rgba(154,107,46,.25);
+  /* Text — dark on light */
+  --text:     #1e1a14;
+  --text2:    #3d3628;
+  --text3:    #7a6e5a;
+  /* Semantic */
+  --sage:     #3a7a52;
+  --slate:    #3a5c80;
+  --rose:     #a03050;
+  --gold:     #9a6b2e;
+  /* Borders */
+  --border:   rgba(30,26,20,.1);
+  --border2:  rgba(30,26,20,.18);
+  --border3:  rgba(30,26,20,.28);
+}
+
+/* Hard-reset: never let OS dark-mode flip us */
+html { background:#f7f4ef; }
+
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+
+body {
+font-family: ‘DM Sans’, sans-serif;
+background: #f7f4ef !important;
+color: #1e1a14 !important;
+min-height: 100vh;
+overflow-x: hidden;
+}
+
+/* AMBIENT GLOW */
+body::before {
+content: ‘’;
+position: fixed; inset: 0; z-index: 0; pointer-events: none;
+background:
+radial-gradient(ellipse 60% 50% at 80% 15%, rgba(154,107,46,.06) 0%, transparent 60%),
+radial-gradient(ellipse 50% 60% at 10% 85%, rgba(58,122,82,.05) 0%, transparent 60%),
+radial-gradient(ellipse 45% 45% at 50% 50%, rgba(58,92,128,.03) 0%, transparent 70%);
+}
+/* GRAIN */
+body::after {
+content: ‘’;
+position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: .2;
+background-image: url(“data:image/svg+xml,%3Csvg xmlns=‘http://www.w3.org/2000/svg’ width=‘250’ height=‘250’%3E%3Cfilter id=‘n’%3E%3CfeTurbulence type=‘fractalNoise’ baseFrequency=’.8’ numOctaves=‘4’ stitchTiles=‘stitch’/%3E%3C/filter%3E%3Crect width=‘250’ height=‘250’ filter=‘url(%23n)’ opacity=’.04’/%3E%3C/svg%3E”);
+}
+
+/* SCREENS */
+.screen { display:none; position:relative; z-index:1; animation:rise .4s ease; background: transparent; }
+.screen.active { display:block; }
+@keyframes rise { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:translateY(0); } }
+.screen.active { animation: rise .4s ease both; }
+
+/* ── HEADER ─────────────────────────────────────────────── */
+header {
+padding: 18px 48px;
+display: flex; align-items: center; justify-content: space-between;
+border-bottom: 1px solid var(–border);
+position: sticky; top: 0;
+background: rgba(247,244,239,.97) !important;
+backdrop-filter: blur(24px);
+-webkit-backdrop-filter: blur(24px);
+z-index: 200;
+}
+.logo {
+font-family: ‘Cormorant Garamond’, serif;
+font-size: 22px; font-weight: 700; color: var(–accent); cursor: pointer; letter-spacing: -.3px;
+}
+.logo em { font-style: italic; color: var(–text); }
+.header-nav { display:flex; gap:6px; }
+.nav-btn {
+padding: 8px 18px; border-radius: 100px;
+font-size: 12px; font-weight: 600; cursor: pointer;
+border: 1px solid var(–border2); background: transparent;
+color: var(–text3); font-family: ‘DM Sans’, sans-serif;
+transition: all .2s; letter-spacing: .3px;
+}
+.nav-btn:hover { color: var(–text); border-color: var(–border3); background: rgba(255,255,255,.06); }
+.nav-btn.on { background: var(–accent); color: #fff; border-color: var(–accent); font-weight: 700; }
+
+/* ── HERO ────────────────────────────────────────────────── */
+.hero { padding: 80px 48px 60px; max-width: 1200px; margin: 0 auto; position: relative; background: transparent; }
+.hero-eyebrow {
+display: inline-flex; align-items: center; gap: 10px;
+font-size: 11px; font-weight: 700; letter-spacing: 3px; text-transform: uppercase;
+color: #9a6b2e !important; margin-bottom: 28px;
+}
+.hero-eyebrow::before, .hero-eyebrow::after {
+content: ‘’; height: 1px; width: 28px;
+background: linear-gradient(90deg, transparent, var(–accent));
+}
+h1 {
+font-family: ‘Cormorant Garamond’, serif;
+font-size: clamp(52px, 6.5vw, 90px); font-weight: 700; line-height: 1.01;
+letter-spacing: -3px; color: #1e1a14 !important; margin-bottom: 20px;
+}
+h1 em { font-style: italic; color: var(–accent); }
+.hero-sub { font-size: 15px; color: #7a6e5a !important; line-height: 1.8; max-width: 480px; margin-bottom: 60px; }
+
+/* ── TEST CARDS ──────────────────────────────────────────── */
+.tests-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); grid-gap: 16px; gap: 16px; }
+.test-card {
+background: #ffffff !important; border: 1px solid rgba(30,26,20,.1); border-radius: 20px; padding: 28px;
+cursor: pointer; transition: all .3s cubic-bezier(.34,1.4,.64,1);
+position: relative; overflow: hidden;
+}
+.test-card::before {
+content: ‘’; position: absolute; inset: 0; opacity: 0; transition: opacity .3s; border-radius: inherit;
+background: radial-gradient(ellipse at 50% 0%, rgba(224,170,92,.14), transparent 65%);
+}
+.test-card:hover { transform: translateY(-4px); border-color: var(–border2); box-shadow: 0 20px 60px rgba(0,0,0,.5); }
+.test-card:hover::before { opacity: 1; }
+.test-card::after {
+content: ‘→’; position: absolute; bottom: 22px; right: 22px;
+font-size: 18px; opacity: 0; transform: translateX(-8px); transition: all .25s; color: var(–accent);
+}
+.test-card:hover::after { opacity: 1; transform: translateX(0); }
+.card-accent-line { position: absolute; top: 0; left: 0; right: 0; height: 2px; border-radius: 20px 20px 0 0; }
+.card-num { font-size: 10px; font-weight: 700; letter-spacing: 2.5px; text-transform: uppercase; color: var(–text3); margin-bottom: 16px; }
+.card-icon { font-size: 38px; margin-bottom: 16px; display: block; }
+.card-title {
+font-family: ‘Cormorant Garamond’, serif; font-size: 22px; font-weight: 700;
+letter-spacing: -.4px; margin-bottom: 8px; color: var(–text); line-height: 1.2;
+}
+.card-desc { font-size: 13px; color: var(–text3); line-height: 1.65; margin-bottom: 18px; }
+.card-footer { display: flex; gap: 16px; font-size: 11px; color: var(–text3); font-weight: 500; }
+.card-source {
+margin-top: 12px; font-size: 10px; color: var(–text3); opacity: .7;
+padding-top: 12px; border-top: 1px solid var(–border); font-style: italic;
+}
+
+/* ── QUIZ ────────────────────────────────────────────────── */
+.quiz-wrap { max-width: 720px; margin: 0 auto; padding: 48px 48px 80px; }
+.quiz-hdr { margin-bottom: 36px; }
+
+/* Title — BRIGHT, large, unmissable */
+.quiz-name {
+font-family: ‘Cormorant Garamond’, serif;
+font-size: 30px; font-weight: 700; letter-spacing: -.8px;
+color: var(–text);              /* ← was dark, now light */
+line-height: 1.2; margin-bottom: 18px;
+}
+
+/* Progress */
+.prog-wrap { display: flex; align-items: center; gap: 14px; }
+.prog-bar { flex: 1; height: 3px; background: var(–bg4); border-radius: 10px; overflow: hidden; }
+.prog-fill { height: 100%; background: linear-gradient(90deg, var(–accent-d), var(–accent)); border-radius: 10px; transition: width .4s ease; }
+.prog-txt { font-size: 12px; color: var(–text3); white-space: nowrap; font-weight: 600; min-width: 48px; text-align: right; }
+
+/* Question number badge */
+.q-num {
+display: inline-block; font-size: 10px; font-weight: 700; letter-spacing: 2.5px;
+text-transform: uppercase; color: var(–accent);
+background: var(–accent-bg); border: 1px solid var(–accent-border);
+padding: 4px 12px; border-radius: 100px; margin-bottom: 14px;
+}
+
+/* Question text — high contrast card */
+.q-text {
+font-size: 19px; font-weight: 500; line-height: 1.6;
+margin-bottom: 24px; letter-spacing: -.2px;
+color: #1e1a14 !important;
+background: #f0ece4 !important;
+border: 1px solid rgba(30,26,20,.15);
+border-radius: 16px; padding: 22px 26px;
+}
+
+/* ── OPTIONS (agree / abc) ───────────────────────────────── */
+.options { display: flex; flex-direction: column; gap: 10px; }
+.opt {
+padding: 16px 20px;
+border: 1.5px solid rgba(30,26,20,.15);
+border-radius: 14px; cursor: pointer;
+font-size: 15px; font-weight: 500;
+color: #3d3628 !important;
+transition: all .18s;
+background: #ffffff !important;
+text-align: left; font-family: ‘DM Sans’, sans-serif;
+display: flex; align-items: center; gap: 14px; line-height: 1.4;
+}
+.opt-key {
+min-width: 30px; height: 30px; border-radius: 8px;
+background: var(–bg4); border: 1px solid var(–border2);
+display: flex; align-items: center; justify-content: center;
+font-size: 12px; font-weight: 700; color: var(–text3);
+flex-shrink: 0; transition: all .18s;
+}
+.opt:hover {
+border-color: var(–accent); background: var(–accent-bg);
+color: var(–text);
+}
+.opt:hover .opt-key { background: var(–accent); color: #fff; border-color: var(–accent); }
+.opt.picked {
+border-color: var(–accent); background: rgba(224,170,92,.14);
+color: var(–text);
+}
+.opt.picked .opt-key { background: var(–accent); color: #fff; border-color: var(–accent); }
+
+/* ── LIKERT (++/+/0/-/–) ───────────────────────────────── */
+.likert-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
+.likert-btn {
+padding: 10px 18px; border: 1.5px solid rgba(30,26,20,.18); border-radius: 100px;
+font-size: 14px; font-weight: 700; cursor: pointer;
+background: #f0ece4 !important; color: #3d3628 !important;
+transition: all .18s; font-family: ‘DM Sans’, sans-serif;
+min-width: 56px; text-align: center;
+}
+.likert-btn:hover { border-color: var(–accent); color: var(–accent); background: var(–accent-bg); }
+.likert-btn.picked { background: var(–accent); color: #fff; border-color: var(–accent); transform: scale(1.07); font-weight: 800; }
+.likert-hint {
+font-size: 12px; color: var(–text3); margin-top: 10px; line-height: 1.6;
+padding: 10px 14px; background: var(–bg3); border-radius: 8px; border: 1px solid var(–border);
+}
+
+/* ── QUIZ NAV ────────────────────────────────────────────── */
+.quiz-nav { display: flex; align-items: center; justify-content: space-between; padding-top: 8px; }
+
+/* ── BUTTONS ─────────────────────────────────────────────── */
+.btn {
+display: inline-flex; align-items: center; gap: 7px;
+padding: 13px 28px; border-radius: 100px;
+font-family: ‘DM Sans’, sans-serif; font-size: 13px; font-weight: 700;
+cursor: pointer; border: none; transition: all .2s; letter-spacing: .3px;
+}
+.btn-dark { background: var(–text); color: var(–bg); border: 1px solid var(–border2); }
+.btn-dark:hover { background: var(–text2); border-color: var(–border3); transform: translateY(-1px); }
+.btn-outline { background: transparent; color: var(–text2); border: 1px solid var(–border2); }
+.btn-outline:hover { background: var(–bg3); border-color: var(–border3); color: var(–text); }
+.btn-accent { background: var(–accent); color: #fff; }
+.btn-accent:hover { background: #eabb72; transform: translateY(-1px); box-shadow: 0 8px 24px rgba(224,170,92,.3); }
+.btn-sm { padding: 9px 18px; font-size: 12px; }
+.back-btn {
+display: inline-flex; align-items: center; gap: 7px;
+font-size: 13px; color: var(–text3); cursor: pointer;
+background: none; border: none; font-family: ‘DM Sans’, sans-serif;
+padding: 0; margin-bottom: 32px; transition: color .2s; font-weight: 500;
+}
+.back-btn:hover { color: var(–text); }
+
+/* ── RESULTS ─────────────────────────────────────────────── */
+.results-wrap { max-width: 860px; margin: 0 auto; padding: 48px 48px 80px; }
+.res-hero { text-align: center; padding: 48px 0 40px; border-bottom: 1px solid var(–border); margin-bottom: 40px; }
+.res-icon { font-size: 56px; margin-bottom: 18px; display: block; animation: float 3s ease-in-out infinite; }
+@keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-8px)} }
+.res-title { font-family: ‘Cormorant Garamond’, serif; font-size: 38px; font-weight: 700; letter-spacing: -1.5px; color: var(–text); margin-bottom: 10px; line-height: 1.1; }
+.res-sub { font-size: 14px; color: var(–text3); }
+.res-source { font-size: 11px; color: var(–text3); font-style: italic; margin-top: 8px; opacity: .7; }
+
+.rcard { background: #ffffff !important; border: 1px solid rgba(30,26,20,.1); border-radius: 20px; padding: 32px; margin-bottom: 20px; }
+.rcard-label { font-size: 10px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: var(–text3); margin-bottom: 10px; }
+.rcard-title { font-family: ‘Cormorant Garamond’, serif; font-size: 26px; font-weight: 700; letter-spacing: -.6px; margin-bottom: 12px; color: var(–text); }
+.rcard-desc { font-size: 14px; color: var(–text2); line-height: 1.75; }
+
+/* ── BARS ────────────────────────────────────────────────── */
+.bar-row { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; }
+.bar-lbl { font-size: 12px; width: 180px; flex-shrink: 0; font-weight: 500; color: var(–text2); }
+.bar-track { flex: 1; height: 5px; background: var(–bg4); border-radius: 10px; overflow: hidden; }
+.bar-fill { height: 100%; border-radius: 10px; transition: width 1s cubic-bezier(.4,0,.2,1); }
+.bar-val { font-size: 12px; font-weight: 700; width: 40px; text-align: right; }
+
+/* ── PROFESSIONS GRID ────────────────────────────────────── */
+.prof-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); grid-gap: 10px; gap: 10px; margin-top: 4px; }
+.prof-item { background: var(–bg3); border: 1px solid var(–border); border-radius: 12px; padding: 14px 16px; display: flex; align-items: flex-start; gap: 10px; transition: border-color .2s; }
+.prof-item:hover { border-color: var(–border2); }
+.prof-item-icon { font-size: 20px; flex-shrink: 0; margin-top: 1px; }
+.prof-item-info { flex: 1; }
+.prof-item-name { font-weight: 600; font-size: 13px; margin-bottom: 3px; color: var(–text); }
+.prof-item-sal { font-size: 11px; color: var(–accent); font-weight: 600; }
+.prof-item-tag { font-size: 10px; color: var(–text3); margin-top: 2px; }
+
+/* ── INTEREST SPHERES ───────────────────────────────────── */
+.int-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(155px, 1fr)); grid-gap: 8px; gap: 8px; }
+.int-item { background: var(–bg3); border: 1px solid var(–border); border-radius: 10px; padding: 12px; }
+.int-item.hi { border-color: rgba(58,122,82,.3); background: rgba(58,122,82,.06); }
+.int-item.lo { border-color: rgba(160,48,80,.2); background: rgba(160,48,80,.04); opacity: .75; }
+.int-name { font-size: 11px; font-weight: 600; margin-bottom: 5px; color: var(–text2); }
+.int-bar-track { height: 3px; background: var(–bg4); border-radius: 10px; overflow: hidden; margin-bottom: 3px; }
+.int-bar-fill { height: 100%; border-radius: 10px; }
+.int-val { font-size: 10px; color: var(–text3); font-weight: 600; }
+
+/* ── TIPS ────────────────────────────────────────────────── */
+.tip-card { background: rgba(116,196,150,.06); border: 1px solid rgba(116,196,150,.18); border-radius: 18px; padding: 28px; margin-bottom: 20px; }
+.tip-row { display: flex; gap: 14px; margin-bottom: 16px; align-items: flex-start; }
+.tip-row:last-child { margin-bottom: 0; }
+.tip-ic { width: 32px; height: 32px; background: rgba(116,196,150,.12); border-radius: 9px; display: flex; align-items: center; justify-content: center; font-size: 15px; flex-shrink: 0; }
+.tip-txt { font-size: 13px; color: var(–text3); line-height: 1.65; padding-top: 6px; }
+.tip-txt strong { color: var(–text); }
+
+/* ── SAVE FORM ───────────────────────────────────────────── */
+.save-form { background: var(–bg3); border: 1px solid var(–accent-border); border-radius: 16px; padding: 28px; }
+.save-form h3 { font-family: ‘Cormorant Garamond’, serif; font-size: 20px; font-weight: 700; margin-bottom: 18px; color: var(–text); }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+.form-input {
+padding: 11px 16px; background: #ffffff !important; border: 1px solid rgba(30,26,20,.2);
+border-radius: 10px; color: #1e1a14 !important; font-family: ‘DM Sans’, sans-serif;
+font-size: 13px; outline: none; transition: border .2s; width: 100%;
+-moz-appearance: none; appearance: none;
+}
+.form-input:focus { border-color: var(–accent); }
+.form-input::placeholder { color: var(–text3); }
+
+/* ── FILTER TABS ─────────────────────────────────────────── */
+.ftabs { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 18px; }
+.ftab {
+padding: 7px 16px; border-radius: 100px; font-size: 12px; font-weight: 600;
+cursor: pointer; border: 1px solid var(–border2); background: transparent;
+color: var(–text3); transition: all .2s; font-family: ‘DM Sans’, sans-serif;
+}
+.ftab:hover { border-color: var(–border3); color: var(–text); background: var(–bg3); }
+.ftab.on { background: var(–accent); color: #fff; border-color: var(–accent); font-weight: 700; }
+
+/* ── UNIVERSITIES ────────────────────────────────────────── */
+.qs-badge { font-size: 9px; font-weight: 800; padding: 2px 7px; border-radius: 5px; letter-spacing: .5px; position: absolute; top: 12px; right: 12px; }
+.qs1 { background: rgba(212,170,92,.2); color: var(–gold); border: 1px solid rgba(212,170,92,.3); }
+.qs2 { background: rgba(116,196,150,.15); color: var(–sage); border: 1px solid rgba(116,196,150,.25); }
+.qs3 { background: rgba(130,174,212,.12); color: var(–slate); border: 1px solid rgba(130,174,212,.2); }
+.qs4 { background: rgba(255,255,255,.06); color: var(–text3); border: 1px solid var(–border); }
+.uni-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); grid-gap: 12px; gap: 12px; }
+.uni-card { background: var(–bg3); border: 1px solid var(–border); border-radius: 14px; padding: 16px; transition: all .2s; position: relative; }
+.uni-card:hover { border-color: var(–border2); transform: translateY(-1px); background: var(–bg4); }
+.uni-card.hidden { display: none; }
+.uni-flag { font-size: 18px; margin-bottom: 7px; display: block; }
+.uni-name { font-size: 13px; font-weight: 700; margin-bottom: 3px; line-height: 1.3; padding-right: 40px; color: var(–text); }
+.uni-country { font-size: 11px; color: var(–text3); margin-bottom: 6px; }
+.subj-tags { display: flex; flex-wrap: wrap; gap: 4px; }
+.subj-tag { font-size: 10px; padding: 2px 7px; border-radius: 5px; background: var(–bg4); color: var(–text3); font-weight: 600; border: 1px solid var(–border); }
+.uni-match { font-size: 10px; color: var(–sage); font-weight: 700; margin-top: 6px; display: flex; align-items: center; gap: 4px; }
+
+/* ── PSYCHOLOGIST PANEL ──────────────────────────────────── */
+.panel-wrap { max-width: 1100px; margin: 0 auto; padding: 48px 48px 80px; }
+.panel-hdr { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 36px; gap: 16px; flex-wrap: wrap; }
+.panel-hdr-title { font-family: ‘Cormorant Garamond’, serif; font-size: 36px; font-weight: 700; letter-spacing: -1px; color: var(–text); }
+.stats-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); grid-gap: 14px; gap: 14px; margin-bottom: 32px; }
+.stat-box { background: var(–bg2); border: 1px solid var(–border); border-radius: 14px; padding: 20px; }
+.stat-n { font-family: ‘Cormorant Garamond’, serif; font-size: 38px; font-weight: 700; color: var(–accent); letter-spacing: -1px; line-height: 1; }
+.stat-l { font-size: 12px; color: var(–text3); margin-top: 4px; font-weight: 500; }
+.tbl { background: var(–bg2); border: 1px solid var(–border); border-radius: 16px; overflow: hidden; }
+.tbl-hdr { display: grid; grid-template-columns: 2fr 2fr 1fr 1.5fr 1fr; padding: 12px 20px; background: var(–bg3); border-bottom: 1px solid var(–border); font-size: 10px; font-weight: 700; color: var(–text3); letter-spacing: 1.5px; text-transform: uppercase; }
+.tbl-row { display: grid; grid-template-columns: 2fr 2fr 1fr 1.5fr 1fr; padding: 16px 20px; border-bottom: 1px solid var(–border); font-size: 13px; align-items: center; cursor: pointer; transition: background .15s; color: var(–text2); }
+.tbl-row:hover { background: var(–bg3); }
+.tbl-row:last-child { border-bottom: none; }
+.tbl-name { font-weight: 600; color: var(–text); }
+.type-chip { font-size: 11px; padding: 3px 10px; border-radius: 7px; font-weight: 600; display: inline-block; white-space: nowrap; }
+.t1 { background: rgba(116,196,150,.15); color: var(–sage); }
+.t2 { background: rgba(130,174,212,.12); color: var(–slate); }
+.t3 { background: rgba(224,170,92,.12); color: var(–accent); }
+.t4 { background: rgba(212,170,92,.12); color: var(–gold); }
+.t5 { background: rgba(212,132,154,.12); color: var(–rose); }
+.t6 { background: rgba(255,255,255,.07); color: var(–text3); }
+.search-row { display: flex; gap: 10px; margin-bottom: 18px; }
+.search-inp {
+flex: 1; padding: 10px 16px; background: var(–bg2); border: 1px solid var(–border2);
+border-radius: 10px; color: var(–text); font-family: ‘DM Sans’, sans-serif; font-size: 13px; outline: none;
+}
+.search-inp:focus { border-color: var(–accent); }
+.search-inp::placeholder { color: var(–text3); }
+.empty-panel { text-align: center; padding: 64px 20px; color: var(–text3); }
+.empty-icon { font-size: 48px; margin-bottom: 16px; display: block; }
+
+/* ── MODAL ───────────────────────────────────────────────── */
+.modal-bg { position: fixed; inset: 0; background: rgba(30,26,20,.55); z-index: 500; display: flex; align-items: center; justify-content: center; padding: 20px; backdrop-filter: blur(12px);
+-webkit-backdrop-filter: blur(12px); }
+.modal-bg.hidden { display: none; }
+.modal-box { background: var(–bg2); border: 1px solid var(–border2); border-radius: 22px; padding: 40px; box-shadow: 0 24px 80px rgba(30,26,20,.18); max-width: 660px; width: 100%; max-height: 88vh; overflow-y: auto; position: relative; }
+.modal-close { position: absolute; top: 18px; right: 18px; background: var(–bg3); border: 1px solid var(–border); color: var(–text3); font-size: 16px; width: 34px; height: 34px; border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all .2s; }
+.modal-close:hover { color: var(–text); background: var(–bg4); }
+
+/* ── MISC ────────────────────────────────────────────────── */
+.hidden { display: none !important; }
+.divider { height: 1px; background: var(–border); margin: 8px 0; }
+
+/* ── RESPONSIVE ──────────────────────────────────────────── */
+.gender-btn {
+background: #ffffff !important; border: 1.5px solid rgba(30,26,20,.18); border-radius: 16px;
+padding: 20px 16px; cursor: pointer; transition: all .25s; font-family: ‘DM Sans’, sans-serif;
+color: #b0a898 !important; width: 100%;
+transition: all .25s cubic-bezier(.34,1.4,.64,1);
+}
+.gender-btn span { color: #3d3628 !important; }
+.gender-btn:hover { border-color: var(–accent); background: var(–accent-bg); }
+.gender-btn.selected { border-color: var(–accent); background: rgba(212,169,106,.12); color: var(–text); }
+
+.class-btn {
+padding: 10px 20px; border: 1.5px solid rgba(30,26,20,.18); border-radius: 100px;
+background: #ffffff !important; color: #3d3628 !important; font-family: ‘DM Sans’, sans-serif;
+font-size: 14px; font-weight: 600; cursor: pointer; transition: all .2s;
+}
+.class-btn:hover { border-color: var(–accent); color: var(–accent); }
+.class-btn.selected { background: var(–accent); color: #fff; border-color: var(–accent); }
+
+@media (max-width: 700px) {
+header { padding: 14px 20px; }
+.hero { padding: 40px 20px 32px; }
+.quiz-wrap, .results-wrap, .panel-wrap { padding: 32px 20px 60px; }
+.form-row { grid-template-columns: 1fr; }
+.tbl-hdr, .tbl-row { grid-template-columns: 2fr 2fr 1fr; font-size: 11px; }
+.tbl-hdr > *:nth-child(4), .tbl-hdr > *:nth-child(5),
+.tbl-row > *:nth-child(4), .tbl-row > *:nth-child(5) { display: none; }
+.bar-lbl { width: 110px; font-size: 11px; }
+h1 { font-size: 40px; letter-spacing: -1.5px; }
+.q-text { font-size: 16px; padding: 18px 18px; }
+.opt { font-size: 14px; padding: 14px 16px; }
+.quiz-name { font-size: 22px; }
+.likert-btn { padding: 8px 14px; font-size: 13px; min-width: 48px; }
+}
+</style>
+
+</head>
+<body>
+<header>
+  <div class="logo" onclick="goHome()">Проф<em>Ориентир</em></div>
+  <div class="header-nav">
+    <button class="nav-btn on" id="nav-home" onclick="goHome()">Тесты</button>
+    <button class="nav-btn" id="nav-panel" onclick="showPanel()">Панель психолога</button>
+  </div>
+</header>
+
+<!-- ONBOARDING -->
+
+<div class="screen active" id="s-onboarding">
+<div class="hero" style="min-height:calc(100vh - 69px);display:flex;align-items:center;justify-content:center">
+  <div style="max-width:520px;width:100%;text-align:center">
+    <div class="hero-eyebrow" style="justify-content:center">Профессиональная диагностика · 10–11 класс</div>
+    <h1 style="letter-spacing:-2px;margin-bottom:16px">Найди своё<br><em>призвание</em></h1>
+    <p class="hero-sub" style="margin:0 auto 40px;text-align:center">Три методики · ~30 минут · Результат с профессиями и университетами</p>
+
+```
+<!-- NAME -->
+<div style="margin-bottom:24px;text-align:left">
+  <div style="font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--text3);margin-bottom:10px">Как тебя зовут?</div>
+  <input id="onb-name" class="form-input" placeholder="Имя и Фамилия" style="font-size:16px;padding:14px 18px;border-radius:14px;width:100%">
+</div>
+
+<!-- GENDER -->
+<div style="margin-bottom:24px;text-align:left">
+  <div style="font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--text3);margin-bottom:10px">Пол</div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+    <button type="button" class="gender-btn" id="gb-m" data-gender="м">
+      <svg width="64" height="80" viewBox="0 0 64 80" fill="none" xmlns="http://www.w3.org/2000/svg" style="display:block;margin:0 auto 12px;pointer-events:none">
+        <circle cx="32" cy="18" r="11" fill="currentColor"/>
+        <rect x="18" y="33" width="28" height="26" rx="5" fill="currentColor"/>
+        <path d="M27 33 L32 40 L37 33" stroke="white" stroke-width="2" stroke-linejoin="round" fill="none" opacity=".7"/>
+        <rect x="18" y="56" width="12" height="20" rx="4" fill="currentColor" opacity=".75"/>
+        <rect x="34" y="56" width="12" height="20" rx="4" fill="currentColor" opacity=".75"/>
+        <circle cx="53" cy="11" r="6" stroke="currentColor" stroke-width="2" fill="none" opacity=".45"/>
+        <line x1="57.2" y1="6.8" x2="62" y2="2" stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity=".45"/>
+        <line x1="58" y1="2" x2="62" y2="2" stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity=".45"/>
+        <line x1="62" y1="2" x2="62" y2="6" stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity=".45"/>
+      </svg>
+      <span style="font-size:14px;font-weight:700;pointer-events:none">Юноша</span>
+    </button>
+    <button type="button" class="gender-btn" id="gb-f" data-gender="ж">
+      <svg width="64" height="80" viewBox="0 0 64 80" fill="none" xmlns="http://www.w3.org/2000/svg" style="display:block;margin:0 auto 12px;pointer-events:none">
+        <path d="M21 18 Q21 4 32 4 Q43 4 43 18" fill="currentColor" opacity=".35"/>
+        <circle cx="32" cy="17" r="11" fill="currentColor"/>
+        <path d="M16 14 C14 22 15 32 18 36" stroke="currentColor" stroke-width="4" stroke-linecap="round" opacity=".6"/>
+        <path d="M40 14 C42 22 41 32 38 36" stroke="currentColor" stroke-width="4" stroke-linecap="round" opacity=".6"/>
+        <rect x="24" y="28" width="8" height="5" fill="currentColor" opacity=".85"/>
+        <path d="M14 68 C12 52 16 44 22 42 L24 40 L28 43 L32 40 L34 42 C40 44 44 52 42 68Z" fill="currentColor" opacity=".85"/>
+        <path d="M14 58 C10 62 10 68 14 68 L42 68 C46 68 46 62 42 58 L36 54 L20 54Z" fill="currentColor" opacity=".7"/>
+        <path d="M27 33 L32 39 L37 33" stroke="white" stroke-width="1.8" stroke-linejoin="round" fill="none" opacity=".6"/>
+        <circle cx="53" cy="11" r="6" stroke="currentColor" stroke-width="2" fill="none" opacity=".45"/>
+        <line x1="53" y1="17" x2="53" y2="23" stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity=".45"/>
+        <line x1="49" y1="20" x2="57" y2="20" stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity=".45"/>
+      </svg>
+      <span style="font-size:14px;font-weight:700;pointer-events:none">Девушка</span>
+    </button>
+  </div>
+</div>
+
+<!-- CLASS -->
+<div style="margin-bottom:36px;text-align:left">
+  <div style="font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--text3);margin-bottom:10px">Класс</div>
+  <div style="display:flex;flex-wrap:wrap;gap:8px" id="class-btns">
+    <button type="button" class="class-btn" data-class="9">9</button>
+    <button type="button" class="class-btn" data-class="10">10</button>
+    <button type="button" class="class-btn" data-class="11">11</button>
+    <button type="button" class="class-btn" data-class="Выпускник">Выпускник</button>
+  </div>
+</div>
+
+<button type="button" class="btn btn-accent" id="onb-start" disabled style="width:100%;padding:16px;font-size:15px;border-radius:14px;opacity:.5;cursor:not-allowed">
+  Начать диагностику →
+</button>
+<div style="font-size:11px;color:var(--text3);margin-top:14px">Данные используются только для сохранения результата</div>
+```
+
+  </div>
+</div>
+</div>
+
+<!-- HOME -->
+
+<div class="screen" id="s-home">
+<div class="hero">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+    <div class="hero-eyebrow" style="margin-bottom:0">Профессиональная диагностика · 10–11 класс</div>
+    <button onclick="showScreen('s-onboarding')" style="font-size:12px;color:var(--text3);background:var(--bg3);border:1px solid var(--border);border-radius:100px;padding:5px 12px;cursor:pointer;font-family:'DM Sans',sans-serif;transition:color .2s" onmouseover="this.style.color='var(--text)'" onmouseout="this.style.color='var(--text3)'">✎ Изменить данные</button>
+  </div>
+  <div class="hero-eyebrow" style="display:none">placeholder</div>
+  <h1>Найди своё<br><em>призвание</em></h1>
+  <p class="hero-sub">Три адаптированных теста — методики Климова, Голланда (RIASEC) и карта интересов — помогут определить твои склонности и найти профессию на глобальном рынке труда.</p>
+  <div style="display:flex;gap:24px;flex-wrap:wrap;margin-bottom:48px">
+    <div style="display:flex;align-items:center;gap:8px;font-size:12px;color:var(--text3)"><span style="color:var(--sage)">✦</span> Адаптированы к профессиям 2025 года</div>
+    <div style="display:flex;align-items:center;gap:8px;font-size:12px;color:var(--text3)"><span style="color:var(--sage)">✦</span> Зарплаты в USD · глобальный рынок</div>
+    <div style="display:flex;align-items:center;gap:8px;font-size:12px;color:var(--text3)"><span style="color:var(--sage)">✦</span> ~30 мин на все три теста</div>
+  </div>
+  <div class="tests-grid" id="tests-grid"></div>
+</div>
+</div>
+
+<!-- QUIZ -->
+
+<div class="screen" id="s-quiz">
+<div class="quiz-wrap">
+  <button class="back-btn" onclick="goHome()">← Назад к тестам</button>
+  <div class="quiz-hdr">
+    <div class="quiz-name" id="q-title"></div>
+    <div style="font-size:13px;color:var(--text3);margin-bottom:6px;font-style:italic" id="q-subtitle"></div>
+    <div class="prog-wrap">
+      <div class="prog-bar"><div class="prog-fill" id="prog-fill"></div></div>
+      <div class="prog-txt" id="prog-txt"></div>
+    </div>
+  </div>
+  <div class="q-block">
+    <div class="q-num" id="q-num"></div>
+    <div class="q-text" id="q-text"></div>
+    <div class="options" id="opts"></div>
+  </div>
+  <div class="quiz-nav">
+    <button class="btn btn-outline" id="btn-prev" onclick="prevQ()" style="visibility:hidden">← Назад</button>
+    <button class="btn btn-dark" id="btn-next" onclick="nextQ()">Далее →</button>
+  </div>
+</div>
+</div>
+
+<!-- RESULTS -->
+
+<div class="screen" id="s-results">
+<div class="results-wrap" id="results-content"></div>
+</div>
+
+<!-- PANEL -->
+
+<div class="screen" id="s-panel">
+<div class="panel-wrap">
+  <div class="panel-hdr">
+    <div>
+      <div class="panel-hdr-title">Панель психолога</div>
+      <div style="font-size:13px;color:var(--text3);margin-top:6px">Результаты учеников</div>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn btn-outline btn-sm" onclick="exportCSV()">↓ Экспорт CSV</button>
+      <button class="btn btn-sm" style="background:rgba(139,58,82,.1);color:var(--rose);border:1px solid rgba(139,58,82,.25)" onclick="clearAll()">Очистить всё</button>
+    </div>
+  </div>
+  <div class="stats-row" id="panel-stats"></div>
+  <div class="search-row">
+    <input class="search-inp" id="panel-search" placeholder="Поиск по имени или классу..." oninput="renderTable()">
+  </div>
+  <div id="panel-tbl"></div>
+</div>
+</div>
+
+<!-- MODAL -->
+
+<div class="modal-bg hidden" id="modal">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div id="modal-body"></div>
+  </div>
+</div>
+<script>
+// ================================================================
+// MODERN PROFESSIONS — salaries in USD (global market, 2024–2025)
+// ================================================================
+const MODERN_PROFS = {
+  // Klimov types
+  "природа":[
+    {ic:"🧬",n:"Bioinformatics Scientist",sal:"$80k–$140k",tag:"Fastest-growing field"},
+    {ic:"🌿",n:"ESG / Sustainability Analyst",sal:"$60k–$110k",tag:"Climate economy"},
+    {ic:"🐾",n:"Veterinary Surgeon",sal:"$70k–$130k",tag:"Stable demand"},
+    {ic:"🔬",n:"Molecular Biologist",sal:"$65k–$120k",tag:"Biotech boom"},
+    {ic:"🌊",n:"Environmental Data Scientist",sal:"$70k–$130k",tag:"Climate tech"},
+    {ic:"🌱",n:"AgriTech / Precision Agriculture",sal:"$60k–$110k",tag:"Food security"},
+  ],
+  "техника":[
+    {ic:"🤖",n:"Robotics Engineer",sal:"$90k–$170k",tag:"Critical shortage"},
+    {ic:"✈️",n:"Aerospace Engineer",sal:"$85k–$160k",tag:"Space & defence"},
+    {ic:"⚡",n:"Renewable Energy Engineer",sal:"$75k–$140k",tag:"Green transition"},
+    {ic:"🏗",n:"BIM / Digital Construction",sal:"$65k–$120k",tag:"Smart buildings"},
+    {ic:"🔌",n:"Industrial Automation Engineer",sal:"$80k–$150k",tag:"Industry 4.0"},
+    {ic:"🚗",n:"EV Systems Engineer",sal:"$90k–$175k",tag:"EV revolution"},
+  ],
+  "знак":[
+    {ic:"💻",n:"Data Engineer",sal:"$100k–$180k",tag:"#1 salary growth"},
+    {ic:"🔐",n:"Cybersecurity Engineer",sal:"$95k–$175k",tag:"Critical shortage"},
+    {ic:"📊",n:"ML / AI Engineer",sal:"$120k–$250k",tag:"AI boom"},
+    {ic:"💹",n:"Quantitative Analyst",sal:"$100k–$200k",tag:"Fintech"},
+    {ic:"📐",n:"Systems Architect",sal:"$110k–$190k",tag:"Enterprise tech"},
+    {ic:"🌐",n:"Blockchain Developer",sal:"$90k–$180k",tag:"Web3"},
+  ],
+  "образ":[
+    {ic:"🎨",n:"UX / Product Designer",sal:"$70k–$140k",tag:"Digital products"},
+    {ic:"🎬",n:"Creative Director",sal:"$80k–$160k",tag:"Brand & streaming"},
+    {ic:"🎮",n:"Game Designer",sal:"$65k–$130k",tag:"$230B industry"},
+    {ic:"📸",n:"3D / CGI Artist",sal:"$60k–$120k",tag:"Film & advertising"},
+    {ic:"🏛",n:"Architect / Spatial Designer",sal:"$60k–$110k",tag:"Urban design"},
+    {ic:"✍️",n:"Brand Strategist",sal:"$65k–$120k",tag:"Content economy"},
+  ],
+  "человек":[
+    {ic:"🧠",n:"Clinical Psychologist",sal:"$65k–$130k",tag:"Mental health surge"},
+    {ic:"👨‍⚕️",n:"Medical Doctor (specialist)",sal:"$100k–$300k",tag:"Always in demand"},
+    {ic:"📣",n:"HR Business Partner",sal:"$70k–$130k",tag:"People analytics"},
+    {ic:"🎓",n:"EdTech Curriculum Designer",sal:"$55k–$110k",tag:"Online learning"},
+    {ic:"⚖️",n:"Corporate Lawyer",sal:"$80k–$200k",tag:"Fintech & tech law"},
+    {ic:"🌍",n:"ESG / CSR Manager",sal:"$60k–$110k",tag:"Sustainability"},
+  ],
+  // Yovaishi types
+  "с людьми":[
+    {ic:"🧠",n:"Psychologist / Coach",sal:"$50k–$130k",tag:"Shortage globally"},
+    {ic:"👨‍🏫",n:"Corporate L&D Trainer",sal:"$55k–$110k",tag:"Skills economy"},
+    {ic:"📣",n:"Chief People Officer",sal:"$120k–$250k",tag:"C-suite"},
+    {ic:"👨‍⚕️",n:"General Practitioner",sal:"$80k–$200k",tag:"Healthcare"},
+    {ic:"🎓",n:"University Lecturer",sal:"$55k–$90k",tag:"Academia"},
+    {ic:"🌐",n:"Customer Experience Lead",sal:"$65k–$120k",tag:"Customer success"},
+  ],
+  "исследовательская":[
+    {ic:"🔬",n:"Research Scientist",sal:"$65k–$140k",tag:"Grants & pharma"},
+    {ic:"💊",n:"Clinical Research Associate",sal:"$60k–$110k",tag:"Pharma & CRO"},
+    {ic:"📊",n:"Data Scientist",sal:"$90k–$180k",tag:"Top salary tier"},
+    {ic:"🧬",n:"Biotechnologist",sal:"$65k–$130k",tag:"BioTech boom"},
+    {ic:"🤖",n:"AI Researcher",sal:"$130k–$350k",tag:"AI labs"},
+    {ic:"🌐",n:"UX Researcher",sal:"$70k–$130k",tag:"Product companies"},
+  ],
+  "производство":[
+    {ic:"⚙️",n:"Manufacturing Engineer",sal:"$60k–$110k",tag:"Reshoring trend"},
+    {ic:"🤖",n:"Automation / Controls Engineer",sal:"$75k–$140k",tag:"Industry 4.0"},
+    {ic:"🔌",n:"Electrician (Master)",sal:"$55k–$100k",tag:"Skilled trades"},
+    {ic:"🏗",n:"Site Manager / Foreman",sal:"$60k–$110k",tag:"Construction boom"},
+    {ic:"🚗",n:"Quality Engineer",sal:"$60k–$110k",tag:"Automotive"},
+    {ic:"🛠",n:"HVAC / CNC Service Engineer",sal:"$50k–$90k",tag:"Field service"},
+  ],
+  "эстетическая":[
+    {ic:"🎨",n:"Art Director / Creative Lead",sal:"$80k–$160k",tag:"Agencies & brands"},
+    {ic:"📸",n:"Photographer / Videographer",sal:"$45k–$120k",tag:"Content market"},
+    {ic:"🎵",n:"Music Producer",sal:"$50k–$200k",tag:"Streaming era"},
+    {ic:"👗",n:"Fashion / Textile Designer",sal:"$45k–$90k",tag:"Luxury brands"},
+    {ic:"🎮",n:"Concept Artist",sal:"$55k–$130k",tag:"Games & film"},
+    {ic:"🏛",n:"Interior / Environmental Designer",sal:"$50k–$100k",tag:"Luxury real estate"},
+  ],
+  "экстремальная":[
+    {ic:"🛡",n:"Cybersecurity Analyst",sal:"$80k–$160k",tag:"#1 shortage field"},
+    {ic:"✈️",n:"Commercial Pilot",sal:"$80k–$200k",tag:"Aviation"},
+    {ic:"🏋️",n:"Sports Performance Coach",sal:"$45k–$200k",tag:"Pro sport"},
+    {ic:"🌐",n:"Military / Intelligence Analyst",sal:"$70k–$130k",tag:"Gov & defence"},
+    {ic:"🔍",n:"Forensic Investigator",sal:"$55k–$95k",tag:"Law enforcement"},
+    {ic:"🚒",n:"Paramedic / Emergency Specialist",sal:"$50k–$90k",tag:"Emergency services"},
+  ],
+  "планово-экономическая":[
+    {ic:"💹",n:"Chief Financial Officer",sal:"$150k–$500k",tag:"C-suite"},
+    {ic:"📋",n:"Project Manager (PMP)",sal:"$80k–$150k",tag:"IT & construction"},
+    {ic:"📊",n:"Business / Strategy Analyst",sal:"$70k–$140k",tag:"Consulting"},
+    {ic:"🏦",n:"Investment Analyst",sal:"$80k–$200k",tag:"Private equity"},
+    {ic:"📑",n:"Tax Consultant",sal:"$65k–$130k",tag:"Big Four"},
+    {ic:"🌐",n:"Supply Chain Manager",sal:"$70k–$140k",tag:"Global logistics"},
+  ],
+};
+
+// Sphere → professions (global salaries)
+const SPHERE_PROFS = {
+“Живая природа”:[“🧬 Bioinformatics Scientist · $80–140k”,“🌿 Conservation Biologist · $50–90k”,“🔬 Cell & Molecular Biologist · $65–120k”,“🐾 Veterinarian · $70–130k”,“🌱 AgriTech Scientist · $60–110k”],
+“Цифровые технологии”:[“💻 Software Engineer · $90–200k”,“🔐 Cybersecurity Engineer · $95–175k”,“📊 ML / AI Engineer · $120–250k”,“🌐 Cloud Architect · $110–200k”,“📱 Mobile Developer · $80–160k”],
+“Медицина и здоровье”:[“👨‍⚕️ Medical Doctor · $100–300k”,“💊 Pharmacologist · $70–130k”,“🧬 Clinical Researcher · $65–120k”,“🏥 Healthcare Manager · $60–110k”,“🤖 Medical AI Specialist · $90–180k”],
+“Точные науки”:[“📊 Data Scientist · $90–180k”,“🤖 ML Engineer · $120–250k”,“💹 Quant Analyst · $100–220k”,“🔐 Cryptographer · $90–170k”,“📐 Actuary · $80–150k”],
+“Физика и инженерия”:[“⚡ Energy Engineer · $75–140k”,“🤖 Robotics Engineer · $90–170k”,“🔭 Astrophysicist · $65–120k”,“🏭 Nuclear Engineer · $90–170k”,“📡 Photonics Engineer · $80–150k”],
+“Химия и материалы”:[“🧪 Chemical Engineer · $70–130k”,“💊 Pharmaceutical Chemist · $65–120k”,“🌿 Green Chemistry Scientist · $65–120k”,“🏭 Materials Scientist · $70–130k”,“♻️ Polymer / Plastics Engineer · $65–120k”],
+“Строительство и архитектура”:[“🏗 BIM Engineer · $65–120k”,“🏙 Architect · $60–110k”,“🏢 Real Estate Developer · $80–200k”,“🔍 Construction Manager · $70–130k”,“⚡ Building Systems Engineer · $65–120k”],
+“Транспорт и логистика”:[“🚗 Autonomous Vehicle Engineer · $90–180k”,“✈️ Commercial Pilot · $80–200k”,“📦 Supply Chain Manager · $70–140k”,“🛸 Drone Systems Engineer · $80–150k”,“🚂 Transportation Planner · $60–110k”],
+“IT и программирование”:[“💻 Backend / Full-stack Engineer · $90–200k”,“📊 Data Engineer · $100–180k”,“🔐 Security Engineer · $95–175k”,“🌐 DevOps / Cloud Engineer · $95–180k”,“🤖 AI Product Engineer · $110–220k”],
+“Экономика и финансы”:[“💹 Investment Analyst · $80–200k”,“🏦 Investment Banker · $100–300k”,“📊 Financial Analyst · $65–130k”,“📋 CFO · $150–500k”,“🌐 Macro Economist · $75–150k”],
+“Право и общество”:[“⚖️ Corporate Lawyer · $80–200k”,“🔐 Legal Tech Specialist · $80–160k”,“📋 Compliance Officer · $70–140k”,“🌐 International Lawyer · $90–220k”,“🏦 Tax Consultant · $65–130k”],
+“Образование и коучинг”:[“🎓 EdTech Designer · $55–110k”,“🧠 School Psychologist · $50–90k”,“💻 Online Educator · $50–110k”,“👶 Child Neuropsychologist · $60–120k”,“🏫 School Principal · $70–130k”],
+“Медиа и коммуникации”:[“📣 Media Manager · $60–130k”,“📱 Content Strategist · $55–110k”,“🎙 Podcast / Video Producer · $50–120k”,“🔍 Data Journalist · $55–110k”,“📺 Digital Producer · $60–130k”],
+“Искусство и дизайн”:[“🎨 UX / Product Designer · $70–140k”,“🎮 Concept Artist · $55–130k”,“📸 3D / CGI Artist · $55–120k”,“🏛 Art Director · $75–160k”,“👗 Fashion Designer · $45–90k”],
+“Музыка и сцена”:[“🎵 Music Producer · $50–200k”,“🎧 Sound Designer · $55–120k”,“🎬 Film Director · $55–200k”,“🎭 Performer / Actor · $30–∞k”,“🎮 Narrative Game Designer · $60–130k”],
+“Экология и устойчивость”:[“🌿 Environmental Analyst · $55–100k”,“♻️ ESG Specialist · $60–120k”,“🌊 Hydrologist · $55–100k”,“🏭 Environmental Engineer · $60–120k”,“🌱 Sustainability Consultant · $65–130k”],
+“Спорт и движение”:[“🏋️ Sports Performance Coach · $45–200k”,“⚽ Sports Manager · $55–150k”,“🧘 Sports Medicine Doctor · $70–150k”,“📊 Sports Data Analyst · $60–130k”,“🎯 Esports Coach · $50–150k”],
+“Военное и безопасность”:[“🛡 Cybersecurity Analyst · $80–160k”,“✈️ Military Pilot · $70–180k”,“🌐 Intelligence Analyst · $70–130k”,“🎯 Officer · $55–130k”,“🚒 Emergency Specialist · $50–90k”],
+};
+
+// ================================================================
+// TEST 1 — KLIMOV ADAPTED (20 pairs, modernised 2025)
+// 5 types: П(nature) Т(tech) З(sign/data) Х(art) Ч(people)
+// Each question is a forced-choice pair: 2 options, each scoring one type
+// Scoring: agree (+2) / unsure (0) / disagree (-1)  per statement
+// ================================================================
+const KLIMOV_Q = [
+// Pair 1: П vs Т
+{t:“Мне интереснее наблюдать за жизнью экосистем, животных или растений, чем разбираться в устройстве механизмов.”,sc:1,col:“П”},
+// Pair 2: П vs З
+{t:“Я скорее займусь выведением нового сорта растений или разведением редких животных, чем программированием.”,sc:1,col:“П”},
+// Pair 3: П vs Х
+{t:“Работа в полевых условиях (экспедиции, природные лаборатории) привлекает меня больше, чем работа в творческой студии.”,sc:1,col:“П”},
+// Pair 4: П vs Ч
+{t:“Я предпочту изучать поведение животных или климатические данные, а не обучать или консультировать людей.”,sc:1,col:“П”},
+// Pair 5: Т vs З
+{t:“Мне интереснее проектировать физические устройства или механизмы, чем анализировать данные и писать алгоритмы.”,sc:1,col:“Т”},
+// Pair 6: Т vs Ч
+{t:“Я скорее буду налаживать роботизированную линию или чинить сложное оборудование, чем работать в команде с людьми.”,sc:1,col:“Т”},
+// Pair 7: Т vs Х
+{t:“Конструировать и строить что-то своими руками — для меня интереснее, чем рисовать, снимать или создавать музыку.”,sc:1,col:“Т”},
+// Pair 8: Т vs П
+{t:“Управление дронами, электромобилями или промышленными роботами привлекает меня больше, чем уход за живой природой.”,sc:1,col:“Т”},
+// Pair 9: З vs Ч
+{t:“Я предпочту разбираться в данных, строить модели и писать код, а не общаться, учить или поддерживать людей.”,sc:1,col:“З”},
+// Pair 10: З vs Х
+{t:“Логика, математика и точные вычисления нравятся мне больше, чем творческие и художественные проекты.”,sc:1,col:“З”},
+// Pair 11: З vs П
+{t:“Программирование и анализ данных привлекают меня больше, чем работа с живыми организмами или природой.”,sc:1,col:“З”},
+// Pair 12: З vs Т
+{t:“Создавать алгоритмы и программные системы для меня интереснее, чем чинить или собирать физические устройства.”,sc:1,col:“З”},
+// Pair 13: Х vs Ч
+{t:“Создавать художественные образы, дизайн или музыку — для меня интереснее, чем помогать людям и работать с ними.”,sc:1,col:“Х”},
+// Pair 14: Х vs П
+{t:“Оформлять визуальные проекты, снимать видео или играть на сцене привлекает меня больше, чем изучать природу.”,sc:1,col:“Х”},
+// Pair 15: Х vs З
+{t:“Выражать идеи через образы, цвет и звук интереснее для меня, чем работать с числами и формулами.”,sc:1,col:“Х”},
+// Pair 16: Х vs Т
+{t:“Дизайн, анимация или кино привлекают меня больше, чем инженерные или производственные задачи.”,sc:1,col:“Х”},
+// Pair 17: Ч vs П
+{t:“Общаться, учить, поддерживать или лечить людей — для меня важнее, чем работать с природой или живыми организмами.”,sc:1,col:“Ч”},
+// Pair 18: Ч vs Т
+{t:“Руководить командой, консультировать или обучать людей нравится мне больше, чем работать с техникой.”,sc:1,col:“Ч”},
+// Pair 19: Ч vs З
+{t:“Понимать людей и строить отношения важнее для меня, чем программировать или анализировать данные.”,sc:1,col:“Ч”},
+// Pair 20: Ч vs Х
+{t:“Помогать, лечить или обучать людей привлекает меня больше, чем творческое самовыражение через искусство.”,sc:1,col:“Ч”},
+];
+
+const KLIMOV_TYPES = {
+П:{name:“Человек — Природа”,emoji:“🌿”,color:“var(–sage)”,
+desc:“Тебя объединяет с живым миром деятельная любовь — не просто созерцание, а познание законов природы и их применение. В 2025 году этот тип охватывает биотехнологии, экологию, AgriTech, ветеринарию, климатическую науку и охрану морских экосистем. Ты терпелив, наблюдателен и умеешь видеть долгосрочные изменения в системах.”,
+profs:“природа”,
+traits:[“Системное мышление”,“Наблюдательность”,“Экологическое сознание”,“Работа в полевых условиях”],
+tips:[“🔬 Олимпиады по биологии и химии открывают двери в топовые университеты”,“🌿 Изучи Python — биоинформатика сейчас на стыке IT и природных наук”,“🌏 Следи за трендами: climate tech, ocean data, precision agriculture”]},
+Т:{name:“Человек — Техника”,emoji:“⚙️”,color:“var(–slate)”,
+desc:“Техника даёт тебе то, чего не даёт ничто другое — точность, видимый результат и бесконечное поле для изобретения. В 2025 году это робототехника, электромобили, промышленная автоматизация, авиация следующего поколения и строительство умных городов. Ты практичен, мыслишь руками и умеешь превращать идеи в работающие системы.”,
+profs:“техника”,
+traits:[“Техническое мышление”,“Пространственное воображение”,“Точность”,“Системная инженерия”],
+tips:[“⚙️ CAD / SolidWorks, MATLAB — базовые инструменты инженера”,“🤖 Попробуй Arduino или Raspberry Pi: прототипирование с нуля”,“✈️ Авиакосмос и EV — самые высокооплачиваемые инженерные ниши”]},
+З:{name:“Человек — Данные & Знаки”,emoji:“📊”,color:“var(–accent)”,
+desc:“Ты мыслишь абстракциями — кодом, формулами, алгоритмами, языковыми структурами. В 2025 году этот тип — ядро цифровой экономики: от ML-инженеров и Data Scientists до криптографов и системных архитекторов. Тебе важна точность, ты видишь паттерны там, где другие видят хаос.”,
+profs:“знак”,
+traits:[“Абстрактное мышление”,“Алгоритмическая интуиция”,“Системность”,“Работа с данными”],
+tips:[“💻 Python, SQL, Git — начни с этого трио”,“📊 Участвуй в Kaggle-соревнованиях: это лучшее портфолио”,“🔐 Кибербезопасность — дефицит специалистов на 3,5 млн человек глобально”]},
+Х:{name:“Человек — Образ & Творчество”,emoji:“🎨”,color:“var(–rose)”,
+desc:“Ты воспринимаешь мир через образы, звук и эстетику. В 2025 году творческий тип — это не только классическое искусство: это UX/UI-дизайн, геймдизайн, 3D-анимация, брендинг в эпоху AI, музыкальная продюсерия и архитектура цифровых пространств. Твоё конкурентное преимущество — оригинальность мышления и способность создавать то, что AI повторить не может.”,
+profs:“образ”,
+traits:[“Визуальное мышление”,“Эстетическое чутьё”,“Оригинальность”,“Рассказывать истории”],
+tips:[“🎨 Figma, Blender, Adobe CC — выбери стек и углубись”,“🎮 Геймдизайн — точка входа в одну из самых быстрорастущих индустрий”,“✨ Портфолио важнее диплома: начни строить его сейчас”]},
+Ч:{name:“Человек — Человек”,emoji:“🤝”,color:“var(–gold)”,
+desc:“Ты понимаешь людей интуитивно — их мотивы, состояния, потребности. В 2025 году это самый трансформирующийся тип: психологи, EdTech-дизайнеры, HR-директора, врачи, специалисты по customer experience. Рост запроса на ментальное здоровье, персонализированное обучение и человекоцентричные сервисы делает этот тип особенно востребованным.”,
+profs:“человек”,
+traits:[“Эмпатия”,“Активное слушание”,“Коммуникация”,“Лидерство через доверие”],
+tips:[“🧠 Психология, нейронауки, поведенческая экономика — изучай, как работает разум”,“📣 Публичные выступления и дебаты: это мышца, которую можно развить”,“🌍 Международные стандарты: ICP, coaching certifications открывают глобальный рынок”]},
+};
+
+// ================================================================
+// TEST 2 — YOVAISHI–REZAPKINA ADAPTED (18 questions, modernised)
+// 6 склонностей: с людьми / исследование / производство / эстетика / экстрим / аналитика
+// ================================================================
+// TEST 2: RIASEC — Голланд (адаптация Резапкиной, 30 пар профессий)
+// 6 типов: R I A S E C
+// ================================================================
+const RIASEC_Q = [
+{t:“Мне больше подошла бы профессия:”,opts:[“Автомеханик”,“Физиотерапевт”],map:[“R”,“S”]},
+{t:“Мне больше подошла бы профессия:”,opts:[“Специалист по кибербезопасности”,“Логистик”],map:[“C”,“R”]},
+{t:“Мне больше подошла бы профессия:”,opts:[“Оператор связи”,“Кинооператор”],map:[“C”,“A”]},
+{t:“Мне больше подошла бы профессия:”,opts:[“Водитель”,“Продавец”],map:[“R”,“E”]},
+{t:“Мне больше подошла бы профессия:”,opts:[“Инженер-конструктор”,“Менеджер по продажам”],map:[“R”,“E”]},
+{t:“Мне больше подошла бы профессия:”,opts:[“Программист”,“Дизайнер компьютерных игр”],map:[“C”,“A”]},
+{t:“Мне больше подошла бы профессия:”,opts:[“Биолог-исследователь”,“Агроном”],map:[“I”,“R”]},
+{t:“Мне больше подошла бы профессия:”,opts:[“Ветеринар”,“Эколог”],map:[“I”,“R”]},
+{t:“Мне больше подошла бы профессия:”,opts:[“Санитарный врач”,“Фермер”],map:[“S”,“R”]},
+{t:“Мне больше подошла бы профессия:”,opts:[“Микробиолог”,“Ландшафтный дизайнер”],map:[“I”,“A”]},
+{t:“Мне больше подошла бы профессия:”,opts:[“Массажист”,“Воспитатель”],map:[“S”,“S”]},
+{t:“Мне больше подошла бы профессия:”,opts:[“Преподаватель”,“Предприниматель”],map:[“S”,“E”]},
+{t:“Мне больше подошла бы профессия:”,opts:[“Администратор”,“Режиссёр театра и кино”],map:[“E”,“A”]},
+{t:“Мне больше подошла бы профессия:”,opts:[“Официант”,“Врач”],map:[“E”,“S”]},
+{t:“Мне больше подошла бы профессия:”,opts:[“Психолог”,“Торговый агент”],map:[“S”,“E”]},
+{t:“Мне больше подошла бы профессия:”,opts:[“Страховой агент”,“Хореограф”],map:[“E”,“A”]},
+{t:“Мне больше подошла бы профессия:”,opts:[“Ювелир-гравёр”,“Журналист”],map:[“A”,“A”]},
+{t:“Мне больше подошла бы профессия:”,opts:[“Искусствовед”,“Продюсер”],map:[“A”,“E”]},
+{t:“Мне больше подошла бы профессия:”,opts:[“Редактор”,“Музыкант”],map:[“C”,“A”]},
+{t:“Мне больше подошла бы профессия:”,opts:[“Дизайнер интерьера”,“Экскурсовод”],map:[“A”,“S”]},
+{t:“Мне больше подошла бы профессия:”,opts:[“Верстальщик”,“Гид-переводчик”],map:[“C”,“S”]},
+{t:“Мне больше подошла бы профессия:”,opts:[“Лингвист”,“Антикризисный управляющий”],map:[“C”,“E”]},
+{t:“Мне больше подошла бы профессия:”,opts:[“Корректор”,“Художественный редактор”],map:[“C”,“A”]},
+{t:“Мне больше подошла бы профессия:”,opts:[“Бухгалтер”,“Арбитражный управляющий”],map:[“C”,“E”]},
+{t:“Мне больше подошла бы профессия:”,opts:[“Data Scientist”,“Брокер”],map:[“I”,“E”]},
+{t:“Мне больше подошла бы профессия:”,opts:[“Финансовый аналитик”,“Литературный переводчик”],map:[“C”,“A”]},
+{t:“Мне больше подошла бы профессия:”,opts:[“Инженер-технолог”,“Специалист по PR”],map:[“R”,“E”]},
+{t:“Мне больше подошла бы профессия:”,opts:[“Химик-аналитик”,“Арт-директор”],map:[“I”,“A”]},
+{t:“Мне больше подошла бы профессия:”,opts:[“Пожарный”,“Социальный работник”],map:[“R”,“S”]},
+{t:“Мне больше подошла бы профессия:”,opts:[“Архитектор”,“Следователь”],map:[“A”,“E”]},
+];
+
+const RIASEC_TYPES = {
+R:{name:“Реалистичный”,emoji:“🔧”,color:“var(–sage)”,
+desc:“Тебе нравится работать с реальными объектами, механизмами и природой. Ты практичен, физически активен, ценишь конкретный результат. В 2025 году — инженерия, робототехника, строительство, сельское хозяйство, производство.”,
+traits:[“Практическое мышление”,“Работа руками”,“Физическая активность”,“Конкретный результат”],
+profs:“техника”,
+jobs:[
+{ic:“🤖”,n:“Robotics Engineer”,sal:”$90–170k”,tag:“Industry 4.0”},
+{ic:“✈️”,n:“Aerospace Engineer”,sal:”$85–160k”,tag:“Aviation & space”},
+{ic:“⚡”,n:“Renewable Energy Engineer”,sal:”$75–140k”,tag:“Green transition”},
+{ic:“🚗”,n:“EV Systems Engineer”,sal:”$90–175k”,tag:“EV revolution”},
+{ic:“🏗”,n:“BIM / Construction Engineer”,sal:”$65–120k”,tag:“Smart buildings”},
+],
+tips:[“⚙️ Участвуй в технических олимпиадах и хакатонах”,“🤖 Попробуй Arduino, Raspberry Pi или 3D-печать”,“🏭 Стажировки на производстве — лучший старт для инженера”]},
+I:{name:“Исследовательский”,emoji:“🔬”,color:“var(–slate)”,
+desc:“Тебя привлекает наука, анализ, интеллектуальные задачи. Любишь думать, изучать, открывать. Независим и методичен. В 2025 году — Data Science, биотехнологии, AI-исследования, квантовые вычисления.”,
+traits:[“Аналитическое мышление”,“Любознательность”,“Методичность”,“Независимость”],
+profs:“исследовательская”,
+jobs:[
+{ic:“📊”,n:“Data Scientist”,sal:”$90–180k”,tag:“Top salary tier”},
+{ic:“🤖”,n:“AI / ML Researcher”,sal:”$130–350k”,tag:“AI labs”},
+{ic:“🧬”,n:“Bioinformatics Scientist”,sal:”$80–140k”,tag:“Biotech boom”},
+{ic:“💹”,n:“Quantitative Analyst”,sal:”$100–220k”,tag:“Fintech”},
+{ic:“🔐”,n:“Cryptographer”,sal:”$90–170k”,tag:“Security research”},
+],
+tips:[“🔬 Участвуй в научных олимпиадах и конференциях”,“📊 Kaggle, HuggingFace — платформы для исследователей”,“🧬 Читай arxiv.org — там первоисточники науки”]},
+A:{name:“Артистичный”,emoji:“🎨”,color:“var(–rose)”,
+desc:“Творческий, оригинальный, свободолюбивый. Ценишь красоту и нестандартные решения. В 2025 году — UX/UI, геймдизайн, 3D-анимация, брендинг, музыкальная продюсерия. Оригинальность — то, что AI заменить не может.”,
+traits:[“Творческое мышление”,“Оригинальность”,“Эстетическое чутьё”,“Нарративное мышление”],
+profs:“образ”,
+jobs:[
+{ic:“🎨”,n:“UX / Product Designer”,sal:”$70–140k”,tag:“Digital products”},
+{ic:“🎮”,n:“Game Designer”,sal:”$65–130k”,tag:”$230B industry”},
+{ic:“🎬”,n:“Creative Director”,sal:”$80–160k”,tag:“Brand & streaming”},
+{ic:“📸”,n:“3D / CGI Artist”,sal:”$55–120k”,tag:“Film & advertising”},
+{ic:“✍️”,n:“Brand Strategist”,sal:”$65–120k”,tag:“Content economy”},
+],
+tips:[“🎨 Figma, Blender, Adobe CC — выбери стек и работай ежедневно”,“🎮 Геймдизайн — точка входа в одну из самых быстрорастущих индустрий”,“✨ Портфолио важнее диплома — начни строить его сейчас”]},
+S:{name:“Социальный”,emoji:“🤝”,color:“var(–gold)”,
+desc:“Тебе важны люди и общение. Заботливый, отзывчивый, умеешь помогать. В 2025 году — психология, EdTech, HR в tech, customer success, менторство. Эмпатия — навык, который AI заменить не может.”,
+traits:[“Эмпатия”,“Активное слушание”,“Коммуникация”,“Лидерство через доверие”],
+profs:“человек”,
+jobs:[
+{ic:“🧠”,n:“Clinical Psychologist”,sal:”$65–130k”,tag:“Mental health surge”},
+{ic:“👨‍⚕️”,n:“Medical Doctor”,sal:”$100–300k”,tag:“Healthcare”},
+{ic:“📣”,n:“HR Business Partner”,sal:”$70–130k”,tag:“People analytics”},
+{ic:“🎓”,n:“EdTech Designer”,sal:”$55–110k”,tag:“Online learning”},
+{ic:“🌐”,n:“Customer Success Lead”,sal:”$65–120k”,tag:“SaaS companies”},
+],
+tips:[“🧠 Изучай поведенческую экономику и нейронауки”,“📣 Дебаты, волонтёрство, менторство — твой практический опыт”,“🌍 EQ — самый недооценённый навык рынка труда”]},
+E:{name:“Предпринимательский”,emoji:“🚀”,color:“var(–accent)”,
+desc:“Амбициозный лидер. Любишь влиять на людей, принимать решения, реализовывать идеи. В 2025 году — стартапы, product management, инвестиции, маркетинг, корпоративное управление.”,
+traits:[“Лидерство”,“Амбициозность”,“Убеждение”,“Стратегическое мышление”],
+profs:“планово-экономическая”,
+jobs:[
+{ic:“🚀”,n:“Product Manager”,sal:”$90–180k”,tag:“Tech companies”},
+{ic:“💼”,n:“Venture Capital Analyst”,sal:”$80–200k”,tag:“Startup ecosystem”},
+{ic:“📈”,n:“Marketing Director”,sal:”$80–160k”,tag:“Growth & brand”},
+{ic:“⚖️”,n:“Corporate Lawyer”,sal:”$80–200k”,tag:“Fintech & tech law”},
+{ic:“🏦”,n:“Investment Banker”,sal:”$100–300k”,tag:“Finance”},
+],
+tips:[“🚀 Запусти мини-проект или участвуй в стартап-конкурсах”,“💼 Читай биографии предпринимателей”,“📈 Изучи основы маркетинга, переговоров и финансов”]},
+C:{name:“Конвенциональный”,emoji:“📊”,color:”#3d3628”,
+desc:“Чёткий, организованный, внимательный к деталям. Любишь порядок и работу с информацией. В 2025 году — финансы, data engineering, compliance, налоговое право, операционный менеджмент.”,
+traits:[“Организованность”,“Точность”,“Надёжность”,“Системное мышление”],
+profs:“планово-экономическая”,
+jobs:[
+{ic:“💹”,n:“Financial Engineer / Quant”,sal:”$100–220k”,tag:“Fintech & banking”},
+{ic:“📊”,n:“Data Engineer”,sal:”$100–180k”,tag:”#1 salary growth”},
+{ic:“🏦”,n:“Algorithmic Trading Dev”,sal:”$110–250k”,tag:“Hedge funds”},
+{ic:“📋”,n:“Operations Manager”,sal:”$70–130k”,tag:“Scaling companies”},
+{ic:“🔐”,n:“Compliance Officer”,sal:”$70–140k”,tag:“Fintech regulation”},
+],
+tips:[“📊 Excel, SQL, Power BI — базовый набор аналитика”,“📋 PMP, Scrum — сертификации открывают управленческие позиции”,“💹 CFA Level 1 — старт в финансах мирового уровня”]},
+};
+
+// ================================================================
+const INTEREST_CLUSTERS = [
+“Живая природа”,
+“Цифровые технологии”,
+“Медицина и здоровье”,
+“Точные науки”,
+“Физика и инженерия”,
+“Химия и материалы”,
+“Строительство и архитектура”,
+“Транспорт и логистика”,
+“IT и программирование”,
+“Экономика и финансы”,
+“Право и общество”,
+“Образование и коучинг”,
+“Медиа и коммуникации”,
+“Искусство и дизайн”,
+“Музыка и сцена”,
+“Экология и устойчивость”,
+];
+// 48 questions: 3 per cluster, in order cluster-0 cluster-1 … cluster-15 cluster-0 …
+const INTEREST_Q = [
+// Round 1: интерес (знание / любопытство)
+“Читать о последних открытиях в биологии, генетике или экологии.”,
+“Следить за новостями в области искусственного интеллекта и цифровых технологий.”,
+“Интересоваться тем, как работает человеческое тело и как лечат болезни.”,
+“Читать о математических открытиях или решать нестандартные задачи.”,
+“Узнавать о новых достижениях в инженерии, физике или космонавтике.”,
+“Интересоваться химическими процессами — в природе, промышленности или лаборатории.”,
+“Читать о современных технологиях строительства, архитектурных проектах.”,
+“Следить за развитием транспорта: беспилотники, электромобили, логистика.”,
+“Изучать языки программирования, алгоритмы, принципы работы IT-систем.”,
+“Интересоваться финансами, инвестициями, устройством экономики.”,
+“Читать о праве, судебных делах, правах человека и справедливости.”,
+“Интересоваться психологией обучения, методами преподавания, EdTech.”,
+“Следить за медиаиндустрией: журналистика, подкасты, YouTube, стриминг.”,
+“Интересоваться дизайном, изобразительным искусством, UX/UI.”,
+“Слушать музыку и изучать, как она создаётся — от сочинения до продакшна.”,
+“Читать об экологических проблемах, климатических изменениях, устойчивом развитии.”,
+// Round 2: деятельность (хотел бы делать)
+“Проводить наблюдения за животными, растениями или экосистемами.”,
+“Работать с данными, строить модели, тестировать алгоритмы.”,
+“Помогать пациентам, изучать симптомы, разбираться в лечении.”,
+“Решать сложные задачи по математике, статистике или теории.”,
+“Конструировать, собирать или тестировать физические устройства.”,
+“Проводить химические опыты, анализировать вещества в лаборатории.”,
+“Чертить планы зданий, разрабатывать архитектурные или строительные решения.”,
+“Управлять транспортными средствами или проектировать маршруты и системы.”,
+“Писать код, создавать приложения, разрабатывать сайты или игры.”,
+“Анализировать финансовые показатели, строить бизнес-планы, управлять бюджетом.”,
+“Разбираться в юридических документах, защищать права, участвовать в дискуссиях.”,
+“Объяснять сложные вещи понятно, вести занятия, создавать обучающий контент.”,
+“Создавать медиаконтент: статьи, видео, подкасты или посты в соцсетях.”,
+“Создавать визуальный дизайн, иллюстрации, интерфейсы или 3D-объекты.”,
+“Играть на инструменте, сочинять музыку или создавать звуковой дизайн.”,
+“Участвовать в экологических проектах, мониторинге природной среды.”,
+// Round 3: профессиональный горизонт (видишь себя)
+“Видеть себя исследователем в области биотеха, ветеринарии или экологии.”,
+“Работать в IT или AI-компании над продуктом, меняющим жизнь людей.”,
+“Стать врачом, фармацевтом или специалистом в области здравоохранения.”,
+“Работать в науке, квантовых вычислениях или финансовой математике.”,
+“Стать инженером — в авиации, энергетике, робототехнике или автопроме.”,
+“Работать в химической, фармацевтической или пищевой промышленности.”,
+“Проектировать здания, города или умные инфраструктурные решения.”,
+“Строить карьеру в логистике, авиации, судоходстве или транспортном планировании.”,
+“Стать разработчиком, data engineer, DevOps или product manager в IT.”,
+“Работать в финансах, инвестициях, консалтинге или в стартапе как COO.”,
+“Стать юристом, правозащитником, политиком или специалистом по compliance.”,
+“Преподавать, создавать образовательные продукты или работать в HR.”,
+“Стать журналистом, медиапродюсером, создателем контента или PR-директором.”,
+“Стать арт-директором, UX-лидом, концепт-художником или дизайнером бренда.”,
+“Работать в музыкальной индустрии, кино или как перформер.”,
+“Работать в области устойчивого развития, ESG или климатических технологий.”,
+];
+// Question i (0-indexed) → cluster index = i % 16
+
+// ================================================================
+// QUIZ ENGINE
+// ================================================================
+
+// ================================================================
+// UNIVERSITY DATABASE
+// ================================================================
+const UNIS=[
+{n:“University of Manchester”,c:“UK”,f:“🇬🇧”,qs:34,t:1,subj:[“Engineering”,“Medicine”,“Business”,“CS”],p:[“техника”,“медицина”,“знак”,“исследовательская”,“планово-экономическая”]},
+{n:“University of Bristol”,c:“UK”,f:“🇬🇧”,qs:55,t:1,subj:[“Engineering”,“Law”,“Medicine”,“Sciences”],p:[“техника”,“медицина”,“природа”,“исследовательская”,“право”]},
+{n:“University of Birmingham”,c:“UK”,f:“🇬🇧”,qs:84,t:1,subj:[“Engineering”,“Medicine”,“Business”],p:[“техника”,“медицина”,“планово-экономическая”,“производство”]},
+{n:“University of Glasgow”,c:“UK”,f:“🇬🇧”,qs:78,t:1,subj:[“Medicine”,“Engineering”,“Humanities”],p:[“медицина”,“природа”,“исследовательская”,“с людьми”]},
+{n:“University of Southampton”,c:“UK”,f:“🇬🇧”,qs:81,t:1,subj:[“Engineering”,“CS”,“Medicine”],p:[“техника”,“знак”,“медицина”,“исследовательская”]},
+{n:“University of Nottingham”,c:“UK”,f:“🇬🇧”,qs:103,t:1,subj:[“Engineering”,“Pharmacy”,“Business”],p:[“техника”,“медицина”,“планово-экономическая”]},
+{n:“Newcastle University”,c:“UK”,f:“🇬🇧”,qs:110,t:1,subj:[“Medicine”,“Engineering”,“Architecture”],p:[“техника”,“медицина”,“строительство и архитектура”]},
+{n:“Royal Veterinary College”,c:“UK”,f:“🇬🇧”,qs:14,t:1,subj:[“Veterinary Science”,“Biology”],p:[“природа”,“медицина”,“живая природа”]},
+{n:“University of Liverpool”,c:“UK”,f:“🇬🇧”,qs:175,t:2,subj:[“Medicine”,“Engineering”,“Sciences”],p:[“медицина”,“техника”,“природа”,“исследовательская”]},
+{n:“Queen Mary University of London”,c:“UK”,f:“🇬🇧”,qs:150,t:2,subj:[“Medicine”,“Law”,“Engineering”],p:[“медицина”,“право”,“техника”]},
+{n:“University of Exeter”,c:“UK”,f:“🇬🇧”,qs:149,t:2,subj:[“Sciences”,“Business”,“Humanities”],p:[“природа”,“планово-экономическая”,“исследовательская”]},
+{n:“University of York”,c:“UK”,f:“🇬🇧”,qs:194,t:2,subj:[“CS”,“Humanities”,“Sciences”],p:[“знак”,“исследовательская”,“it и программирование”]},
+{n:“Queen’s University Belfast”,c:“UK”,f:“🇬🇧”,qs:278,t:2,subj:[“Medicine”,“Law”,“Engineering”],p:[“медицина”,“право”,“техника”]},
+{n:“Loughborough University”,c:“UK”,f:“🇬🇧”,qs:258,t:2,subj:[“Engineering”,“Design”,“Sports Science”],p:[“техника”,“эстетическая”,“спорт и движение”]},
+{n:“University of Reading”,c:“UK”,f:“🇬🇧”,qs:246,t:2,subj:[“Agriculture”,“Meteorology”,“Business”],p:[“природа”,“экология и устойчивость”,“планово-экономическая”]},
+{n:“Heriot-Watt University”,c:“UK”,f:“🇬🇧”,qs:351,t:3,subj:[“Engineering”,“Architecture”,“Business”],p:[“техника”,“строительство и архитектура”,“планово-экономическая”]},
+{n:“Swansea University”,c:“UK”,f:“🇬🇧”,qs:395,t:3,subj:[“Engineering”,“Medicine”,“Sciences”],p:[“техника”,“медицина”,“природа”]},
+{n:“City, University of London”,c:“UK”,f:“🇬🇧”,qs:531,t:3,subj:[“Business”,“Law”,“Engineering”,“Health”],p:[“планово-экономическая”,“право”,“медицина”,“экономика и финансы”]},
+{n:“Brunel University London”,c:“UK”,f:“🇬🇧”,qs:601,t:3,subj:[“Engineering”,“Design”,“Sciences”],p:[“техника”,“эстетическая”,“знак”]},
+{n:“Royal Holloway”,c:“UK”,f:“🇬🇧”,qs:431,t:3,subj:[“Humanities”,“Sciences”,“Music”],p:[“исследовательская”,“медиа и коммуникации”,“музыка и сцена”]},
+{n:“Goldsmiths”,c:“UK”,f:“🇬🇧”,qs:701,t:4,subj:[“Art & Design”,“Humanities”,“Media”],p:[“эстетическая”,“искусство и дизайн”,“музыка и сцена”,“медиа и коммуникации”]},
+{n:“Nottingham Trent University”,c:“UK”,f:“🇬🇧”,qs:1001,t:4,subj:[“Art & Design”,“Business”,“Law”],p:[“эстетическая”,“планово-экономическая”,“право”]},
+{n:“University of Westminster”,c:“UK”,f:“🇬🇧”,qs:1001,t:4,subj:[“Media”,“Business”,“Architecture”],p:[“медиа и коммуникации”,“планово-экономическая”,“строительство и архитектура”]},
+{n:“Ravensbourne University”,c:“UK”,f:“🇬🇧”,qs:null,t:4,subj:[“Digital Media”,“Design”,“Animation”],p:[“эстетическая”,“искусство и дизайн”,“музыка и сцена”]},
+{n:“Bournemouth University”,c:“UK”,f:“🇬🇧”,qs:1001,t:4,subj:[“Media”,“Business”,“Tourism”],p:[“медиа и коммуникации”,“планово-экономическая”,“с людьми”]},
+{n:“Birmingham City University”,c:“UK”,f:“🇬🇧”,qs:1001,t:4,subj:[“Art & Design”,“Health”,“Business”],p:[“эстетическая”,“медицина и здоровье”,“планово-экономическая”]},
+{n:“Manchester Metropolitan University”,c:“UK”,f:“🇬🇧”,qs:801,t:4,subj:[“Art & Design”,“Business”,“Law”],p:[“эстетическая”,“планово-экономическая”,“медиа и коммуникации”]},
+{n:“London South Bank University”,c:“UK”,f:“🇬🇧”,qs:1001,t:4,subj:[“Engineering”,“Health”,“Business”],p:[“техника”,“медицина и здоровье”,“планово-экономическая”]},
+{n:“Anglia Ruskin University”,c:“UK”,f:“🇬🇧”,qs:1001,t:4,subj:[“Health”,“Art”,“Business”],p:[“медицина и здоровье”,“эстетическая”,“планово-экономическая”]},
+{n:“University of Hertfordshire”,c:“UK”,f:“🇬🇧”,qs:1001,t:4,subj:[“Engineering”,“Health”,“CS”],p:[“техника”,“медицина и здоровье”,“it и программирование”]},
+{n:“University of Portsmouth”,c:“UK”,f:“🇬🇧”,qs:801,t:4,subj:[“Engineering”,“Sciences”,“Business”],p:[“техника”,“природа”,“планово-экономическая”]},
+{n:“University of Sunderland”,c:“UK”,f:“🇬🇧”,qs:1001,t:4,subj:[“Pharmacy”,“Nursing”,“Art”],p:[“медицина и здоровье”,“эстетическая”,“с людьми”]},
+{n:“Aston University”,c:“UK”,f:“🇬🇧”,qs:601,t:3,subj:[“Engineering”,“Business”,“Health”],p:[“техника”,“планово-экономическая”,“медицина и здоровье”]},
+{n:“University of Stirling”,c:“UK”,f:“🇬🇧”,qs:601,t:3,subj:[“Business”,“Psychology”,“Sports”],p:[“планово-экономическая”,“с людьми”,“спорт и движение”]},
+{n:“University of East Anglia”,c:“UK”,f:“🇬🇧”,qs:321,t:3,subj:[“Environmental Sciences”,“Humanities”,“Medicine”],p:[“природа”,“экология и устойчивость”,“медицина и здоровье”]},
+{n:“Hult International Business School”,c:“UK”,f:“🇬🇧”,qs:null,t:4,subj:[“Business”,“MBA”,“Finance”],p:[“планово-экономическая”,“экономика и финансы”,“с людьми”]},
+{n:“Regent’s University London”,c:“UK”,f:“🇬🇧”,qs:null,t:4,subj:[“Business”,“Humanities”,“Art”],p:[“планово-экономическая”,“эстетическая”,“медиа и коммуникации”]},
+// USA
+{n:“Johns Hopkins University”,c:“USA”,f:“🇺🇸”,qs:28,t:1,subj:[“Medicine”,“Public Health”,“Engineering”],p:[“медицина”,“исследовательская”,“техника”,“медицина и здоровье”]},
+{n:“Arizona State University”,c:“USA”,f:“🇺🇸”,qs:216,t:2,subj:[“Engineering”,“Business”,“Sciences”],p:[“техника”,“планово-экономическая”,“природа”,“it и программирование”]},
+{n:“University of Arizona”,c:“USA”,f:“🇺🇸”,qs:285,t:2,subj:[“Astronomy”,“Engineering”,“Medicine”],p:[“природа”,“техника”,“медицина”,“физика и инженерия”]},
+{n:“University of Wollongong”,c:“Australia”,f:“🇦🇺”,qs:218,t:2,subj:[“Engineering”,“Computing”,“Sciences”],p:[“техника”,“знак”,“природа”,“it и программирование”]},
+{n:“Murdoch University”,c:“Australia”,f:“🇦🇺”,qs:751,t:4,subj:[“Veterinary Science”,“Law”,“Business”],p:[“природа”,“медицина”,“право”,“живая природа”]},
+{n:“Tulane University”,c:“USA”,f:“🇺🇸”,qs:349,t:3,subj:[“Medicine”,“Law”,“Business”],p:[“медицина”,“право”,“планово-экономическая”]},
+{n:“University of Connecticut”,c:“USA”,f:“🇺🇸”,qs:415,t:3,subj:[“Engineering”,“Medicine”,“Business”],p:[“техника”,“медицина”,“планово-экономическая”]},
+{n:“Colorado State University”,c:“USA”,f:“🇺🇸”,qs:583,t:3,subj:[“Agriculture”,“Engineering”,“Natural Sciences”],p:[“природа”,“техника”,“экология и устойчивость”]},
+{n:“Oregon State University”,c:“USA”,f:“🇺🇸”,qs:801,t:4,subj:[“Agriculture”,“Engineering”,“Forestry”],p:[“природа”,“техника”,“экология и устойчивость”,“живая природа”]},
+{n:“George Mason University”,c:“USA”,f:“🇺🇸”,qs:751,t:4,subj:[“CS”,“Policy”,“Engineering”,“Business”],p:[“техника”,“it и программирование”,“планово-экономическая”,“право”]},
+{n:“Florida International University”,c:“USA”,f:“🇺🇸”,qs:751,t:4,subj:[“Business”,“Engineering”,“Medicine”],p:[“планово-экономическая”,“техника”,“медицина и здоровье”]},
+{n:“University of Massachusetts Amherst”,c:“USA”,f:“🇺🇸”,qs:431,t:3,subj:[“Engineering”,“Sciences”,“Business”],p:[“техника”,“природа”,“планово-экономическая”]},
+{n:“Cornish College of the Arts”,c:“USA”,f:“🇺🇸”,qs:null,t:4,subj:[“Fine Arts”,“Design”,“Music”,“Theatre”],p:[“эстетическая”,“искусство и дизайн”,“музыка и сцена”]},
+{n:“Belmont University”,c:“USA”,f:“🇺🇸”,qs:null,t:4,subj:[“Music”,“Business”,“Nursing”],p:[“музыка и сцена”,“планово-экономическая”,“медицина и здоровье”]},
+{n:“Suffolk University Boston”,c:“USA”,f:“🇺🇸”,qs:null,t:4,subj:[“Law”,“Business”,“Arts”],p:[“право”,“планово-экономическая”,“медиа и коммуникации”]},
+{n:“Hofstra University”,c:“USA”,f:“🇺🇸”,qs:null,t:4,subj:[“Law”,“Medicine”,“Business”,“Journalism”],p:[“медицина”,“право”,“планово-экономическая”,“медиа и коммуникации”]},
+{n:“Pace University”,c:“USA”,f:“🇺🇸”,qs:null,t:4,subj:[“Business”,“Law”,“CS”,“Arts”],p:[“планово-экономическая”,“право”,“it и программирование”,“эстетическая”]},
+{n:“American University”,c:“USA”,f:“🇺🇸”,qs:null,t:4,subj:[“International Relations”,“Law”,“Business”],p:[“право”,“планово-экономическая”,“с людьми”,“медиа и коммуникации”]},
+// Hungary
+{n:“Semmelweis University”,c:“Hungary”,f:“🇭🇺”,qs:551,t:3,subj:[“Medicine”,“Pharmacy”,“Dentistry”],p:[“медицина”,“природа”,“медицина и здоровье”]},
+{n:“University of Debrecen”,c:“Hungary”,f:“🇭🇺”,qs:801,t:4,subj:[“Medicine”,“Engineering”,“Agricultural Sciences”],p:[“медицина”,“техника”,“природа”,“живая природа”]},
+// Cyprus
+{n:“University of Nicosia”,c:“Cyprus”,f:“🇨🇾”,qs:801,t:4,subj:[“Medicine”,“Business”,“Law”],p:[“медицина”,“планово-экономическая”,“право”]},
+];
+const QSL={1:“ТОП 100”,2:“ТОП 300”,3:“ТОП 600”,4:“600+”};
+const QSCLS={1:“qs1”,2:“qs2”,3:“qs3”,4:“qs4”};
+
+function matchUnis(profileTags){
+const tags = new Set(profileTags.map(t => t.toLowerCase().trim()));
+return UNIS.map(u => {
+let sc = 0;
+u.p.forEach(p => { if(tags.has(p.toLowerCase())) sc++; });
+return {…u, score:sc};
+}).filter(u => u.score > 0).sort((a,b) => b.score - a.score || a.t - b.t);
+}
+
+// ================================================================
+// BATTERY TEST ENGINE — Single unified flow, 3 blocks, integrated result
+// ================================================================
+
+// Cross-mapping: Klimov type → Yovaishi склонности (strongest matches)
+const KLIMOV_TO_YOVAISHI = {
+// Klimov type → expected RIASEC types
+П: [“I”,“R”,“S”],
+Т: [“R”,“I”,“C”],
+З: [“C”,“I”,“E”],
+Х: [“A”,“I”,“S”],
+Ч: [“S”,“E”,“A”],
+};
+
+// Cross-mapping: Yovaishi склонность → Interest clusters (strongest matches)
+const YOVAISHI_TO_CLUSTERS = {
+R: [“Физика и инженерия”,“Строительство и архитектура”,“Транспорт и логистика”,“Живая природа”],
+I: [“Точные науки”,“Медицина и здоровье”,“IT и программирование”,“Живая природа”],
+A: [“Искусство и дизайн”,“Музыка и сцена”,“Медиа и коммуникации”,“Строительство и архитектура”],
+S: [“Медицина и здоровье”,“Образование и коучинг”,“Право и общество”,“Медиа и коммуникации”],
+E: [“Экономика и финансы”,“Право и общество”,“Медиа и коммуникации”,“IT и программирование”],
+C: [“Экономика и финансы”,“IT и программирование”,“Точные науки”,“Строительство и архитектура”],
+};
+
+// Integrated profession mapping: klimov_type + yovaishi_склонность → specific careers
+const INTEGRATED_PROFS = {
+“П+исследовательская”:  [{ic:“🧬”,n:“Bioinformatics Scientist”,sal:”$80–140k”,tag:“AI + biology intersection”},{ic:“🔬”,n:“Research Ecologist”,sal:”$55–100k”,tag:“Field & lab research”},{ic:“🌿”,n:“Climate Data Scientist”,sal:”$70–130k”,tag:“Climate tech”},{ic:“💊”,n:“Pharmacologist”,sal:”$70–130k”,tag:“Drug discovery”}],
+“П+производство”:        [{ic:“🌱”,n:“AgriTech Engineer”,sal:”$60–110k”,tag:“Precision farming”},{ic:“🔬”,n:“Bioprocess Engineer”,sal:”$65–120k”,tag:“Biotech production”},{ic:“🐾”,n:“Veterinary Surgeon”,sal:”$70–130k”,tag:“Animal health”},{ic:“🏭”,n:“Food Technology Engineer”,sal:”$55–100k”,tag:“Food industry”}],
+“П+с людьми”:            [{ic:“👨‍⚕️”,n:“Physician / GP”,sal:”$100–300k”,tag:“Primary care”},{ic:“🧠”,n:“Environmental Psychologist”,sal:”$60–110k”,tag:“Behaviour & nature”},{ic:“🎓”,n:“Biology Teacher / Lecturer”,sal:”$45–90k”,tag:“Education”},{ic:“🌍”,n:“Conservation Manager”,sal:”$50–90k”,tag:“Wildlife NGO”}],
+“П+эстетическая”:        [{ic:“📸”,n:“Wildlife / Nature Photographer”,sal:”$40–90k”,tag:“Documentary & media”},{ic:“✍️”,n:“Science Writer / Communicator”,sal:”$50–95k”,tag:“Publishing & media”},{ic:“🎨”,n:“Scientific Illustrator”,sal:”$45–85k”,tag:“Publishing”},{ic:“🎬”,n:“Nature Documentary Maker”,sal:”$55–120k”,tag:“Streaming platforms”}],
+“П+экстремальная”:       [{ic:“🌊”,n:“Marine Biologist (Field)”,sal:”$50–95k”,tag:“Ocean research”},{ic:“⛏”,n:“Petroleum Geologist”,sal:”$90–180k”,tag:“Energy sector”},{ic:“🏔”,n:“Volcanologist / Seismologist”,sal:”$60–110k”,tag:“Geosciences”},{ic:“🚁”,n:“Aerial Survey Specialist”,sal:”$60–110k”,tag:“Remote sensing”}],
+“П+планово-экономическая”:[{ic:“♻️”,n:“ESG Analyst”,sal:”$60–120k”,tag:“Sustainable finance”},{ic:“🌍”,n:“Environmental Consultant”,sal:”$55–110k”,tag:“Regulation & compliance”},{ic:“📊”,n:“Climate Finance Specialist”,sal:”$70–140k”,tag:“Green bonds & carbon”},{ic:“🏦”,n:“Agri-Finance Analyst”,sal:”$65–120k”,tag:“Agricultural investment”}],
+
+“Т+производство”:        [{ic:“🤖”,n:“Robotics Engineer”,sal:”$90–170k”,tag:“Automation & AI”},{ic:“🚗”,n:“EV Systems Engineer”,sal:”$90–175k”,tag:“Electric vehicles”},{ic:“⚡”,n:“Renewable Energy Engineer”,sal:”$75–140k”,tag:“Solar, wind, grid”},{ic:“✈️”,n:“Aerospace Engineer”,sal:”$85–160k”,tag:“Aviation & space”}],
+“Т+исследовательская”:   [{ic:“🔬”,n:“Materials Scientist”,sal:”$70–130k”,tag:“New materials & composites”},{ic:“🏭”,n:“R&D Engineer”,sal:”$75–140k”,tag:“Industrial innovation”},{ic:“📡”,n:“Photonics / Laser Engineer”,sal:”$80–150k”,tag:“Optics & sensing”},{ic:“⚛️”,n:“Nuclear Engineer”,sal:”$90–170k”,tag:“Energy sector”}],
+“Т+планово-экономическая”:[{ic:“🏗”,n:“BIM / Digital Construction”,sal:”$65–120k”,tag:“Smart buildings”},{ic:“🔌”,n:“Industrial Automation Engineer”,sal:”$80–150k”,tag:“Industry 4.0”},{ic:“📋”,n:“Engineering Project Manager”,sal:”$80–150k”,tag:“Large-scale projects”},{ic:“🏙”,n:“Infrastructure Planner”,sal:”$65–120k”,tag:“Urban development”}],
+“Т+с людьми”:            [{ic:“🎓”,n:“Engineering Educator”,sal:”$50–95k”,tag:“Technical university”},{ic:“🔧”,n:“Field Service Engineer”,sal:”$60–110k”,tag:“Client-facing tech”},{ic:“👷”,n:“Construction Manager”,sal:”$70–130k”,tag:“Site leadership”},{ic:“🚀”,n:“Technical Product Manager”,sal:”$90–170k”,tag:“Tech companies”}],
+“Т+эстетическая”:        [{ic:“🏛”,n:“Architect”,sal:”$60–110k”,tag:“Design & structure”},{ic:“🎮”,n:“Hardware / Product Designer”,sal:”$75–140k”,tag:“Industrial design”},{ic:“🎨”,n:“UX Engineer”,sal:”$80–150k”,tag:“Design + code”},{ic:“🚗”,n:“Transportation Designer”,sal:”$65–120k”,tag:“Automotive styling”}],
+“Т+экстремальная”:       [{ic:“✈️”,n:“Test Pilot / Flight Engineer”,sal:”$90–200k”,tag:“Aviation”},{ic:“🛸”,n:“Drone Systems Engineer”,sal:”$80–150k”,tag:“Unmanned systems”},{ic:“🔌”,n:“Explosive Ordnance Engineer”,sal:”$70–130k”,tag:“Defence”},{ic:“🚁”,n:“Search & Rescue Engineer”,sal:”$65–120k”,tag:“Emergency systems”}],
+
+“З+исследовательская”:   [{ic:“📊”,n:“Data Scientist”,sal:”$90–180k”,tag:“Top salary tier”},{ic:“🤖”,n:“ML / AI Engineer”,sal:”$120–250k”,tag:“AI labs & product”},{ic:“💹”,n:“Quantitative Analyst”,sal:”$100–220k”,tag:“Finance & trading”},{ic:“🔐”,n:“Cryptographer”,sal:”$90–170k”,tag:“Security research”}],
+“З+производство”:        [{ic:“🌐”,n:“Cloud / DevOps Engineer”,sal:”$95–180k”,tag:“Infrastructure”},{ic:“🔌”,n:“Embedded Systems Engineer”,sal:”$80–150k”,tag:“IoT & hardware”},{ic:“⚙️”,n:“Software Architect”,sal:”$110–200k”,tag:“System design”},{ic:“📡”,n:“Network Engineer”,sal:”$75–140k”,tag:“Telecommunications”}],
+“З+планово-экономическая”:[{ic:“💹”,n:“Financial Engineer / Quant”,sal:”$100–220k”,tag:“Fintech & banking”},{ic:“📊”,n:“Business Intelligence Analyst”,sal:”$70–130k”,tag:“Data-driven decisions”},{ic:“🏦”,n:“Algorithmic Trading Dev”,sal:”$110–250k”,tag:“Hedge funds”},{ic:“📋”,n:“Product Manager (Tech)”,sal:”$90–180k”,tag:“SaaS companies”}],
+“З+с людьми”:            [{ic:“🧠”,n:“Computational Neuroscientist”,sal:”$75–140k”,tag:“Brain & AI research”},{ic:“🎓”,n:“EdTech Developer”,sal:”$65–120k”,tag:“Learning platforms”},{ic:“📣”,n:“Data-Driven Marketing Lead”,sal:”$70–130k”,tag:“Growth teams”},{ic:“🔍”,n:“UX Researcher”,sal:”$70–130k”,tag:“Product companies”}],
+“З+эстетическая”:        [{ic:“🎨”,n:“Creative Technologist”,sal:”$70–130k”,tag:“Art + code”},{ic:“🎮”,n:“Game Developer”,sal:”$65–130k”,tag:“Gaming industry”},{ic:“📱”,n:“Motion Designer / Animator”,sal:”$55–110k”,tag:“Digital media”},{ic:“🌐”,n:“Digital Experience Designer”,sal:”$70–140k”,tag:“Interactive media”}],
+“З+экстремальная”:       [{ic:“🔐”,n:“Cybersecurity Analyst”,sal:”$80–160k”,tag:“Incident response”},{ic:“🕵️”,n:“Digital Forensics Investigator”,sal:”$70–130k”,tag:“Law enforcement & gov”},{ic:“🛡”,n:“Penetration Tester”,sal:”$80–160k”,tag:“Ethical hacking”},{ic:“🌐”,n:“Intelligence Analyst”,sal:”$70–130k”,tag:“Government & defence”}],
+
+“Х+эстетическая”:        [{ic:“🎨”,n:“Art Director / Creative Lead”,sal:”$80–160k”,tag:“Agencies & brands”},{ic:“🎮”,n:“Game / Level Designer”,sal:”$65–130k”,tag:“Gaming industry”},{ic:“🎬”,n:“Film Director / Producer”,sal:”$55–200k”,tag:“Cinema & streaming”},{ic:“🏛”,n:“Spatial / Exhibition Designer”,sal:”$55–100k”,tag:“Museums & events”}],
+“Х+исследовательская”:   [{ic:“🎭”,n:“Cultural Researcher”,sal:”$45–85k”,tag:“Academia & media”},{ic:“✍️”,n:“Investigative Journalist”,sal:”$45–90k”,tag:“Media & publishing”},{ic:“🎵”,n:“Music Theorist / Musicologist”,sal:”$45–85k”,tag:“Academia”},{ic:“📸”,n:“Documentary Filmmaker”,sal:”$50–120k”,tag:“Streaming & NGO”}],
+“Х+с людьми”:            [{ic:“🎓”,n:“Arts Educator”,sal:”$45–85k”,tag:“Schools & academies”},{ic:“🧠”,n:“Art Therapist”,sal:”$45–85k”,tag:“Mental health”},{ic:“📣”,n:“Brand Strategist”,sal:”$65–120k”,tag:“Marketing & comms”},{ic:“🎪”,n:“Event / Experience Designer”,sal:”$50–100k”,tag:“Live entertainment”}],
+“Х+производство”:        [{ic:“🖨”,n:“3D Artist / CGI Specialist”,sal:”$55–120k”,tag:“VFX & advertising”},{ic:“👗”,n:“Fashion / Textile Designer”,sal:”$45–90k”,tag:“Luxury & retail”},{ic:“🏠”,n:“Interior Designer”,sal:”$50–100k”,tag:“Property & luxury”},{ic:“📦”,n:“Packaging Designer”,sal:”$50–95k”,tag:“FMCG brands”}],
+“Х+планово-экономическая”:[{ic:“🎬”,n:“Creative Project Manager”,sal:”$65–120k”,tag:“Studios & agencies”},{ic:“🏛”,n:“Gallerist / Auction Specialist”,sal:”$50–100k”,tag:“Art market”},{ic:“📱”,n:“Content Strategy Director”,sal:”$75–140k”,tag:“Media companies”},{ic:“🎙”,n:“Podcast / Media Producer”,sal:”$50–120k”,tag:“Audio & video”}],
+“Х+экстремальная”:       [{ic:“🎬”,n:“Action Coordinator / Stunt Director”,sal:”$50–150k”,tag:“Film industry”},{ic:“📸”,n:“War / Crisis Photographer”,sal:”$45–90k”,tag:“Journalism”},{ic:“🏔”,n:“Adventure Sports Media”,sal:”$40–90k”,tag:“Outdoor & sports brands”},{ic:“🎤”,n:“Touring Performer / Musician”,sal:”$30–∞k”,tag:“Live entertainment”}],
+
+“Ч+с людьми”:            [{ic:“🧠”,n:“Clinical Psychologist”,sal:”$65–130k”,tag:“Mental health surge”},{ic:“👨‍⚕️”,n:“Medical Doctor”,sal:”$100–300k”,tag:“Healthcare”},{ic:“📣”,n:“HR Director / CPO”,sal:”$100–220k”,tag:“C-suite people ops”},{ic:“🎓”,n:“University Lecturer”,sal:”$55–90k”,tag:“Higher education”}],
+“Ч+исследовательская”:   [{ic:“🧬”,n:“Behavioural Scientist”,sal:”$65–130k”,tag:“Cognitive research”},{ic:“🔬”,n:“Clinical Research Coordinator”,sal:”$55–100k”,tag:“Pharma & CRO”},{ic:“📊”,n:“Sociologist / Anthropologist”,sal:”$50–90k”,tag:“Academia & consultancy”},{ic:“🧠”,n:“Neuropsychologist”,sal:”$70–130k”,tag:“Brain & behaviour”}],
+“Ч+планово-экономическая”:[{ic:“⚖️”,n:“Corporate Lawyer”,sal:”$80–200k”,tag:“Finance & tech law”},{ic:“🌐”,n:“Diplomat / International Officer”,sal:”$65–130k”,tag:“Foreign service”},{ic:“📋”,n:“Non-profit / NGO Director”,sal:”$60–110k”,tag:“Social sector”},{ic:“🎓”,n:“EdTech Founder / CEO”,sal:”$60–∞k”,tag:“Education startup”}],
+“Ч+эстетическая”:        [{ic:“🧠”,n:“Art Therapist”,sal:”$45–85k”,tag:“Mental health”},{ic:“🎓”,n:“Drama / Music Teacher”,sal:”$40–80k”,tag:“Schools”},{ic:“📣”,n:“Communications Director”,sal:”$80–150k”,tag:“PR & public affairs”},{ic:“🎬”,n:“Documentary Director (Social)”,sal:”$50–120k”,tag:“Human stories”}],
+“Ч+производство”:        [{ic:“🏥”,n:“Healthcare Operations Manager”,sal:”$70–130k”,tag:“Hospital management”},{ic:“🎓”,n:“EdTech Curriculum Engineer”,sal:”$60–110k”,tag:“Learning platforms”},{ic:“📋”,n:“Social Entrepreneur”,sal:”$50–∞k”,tag:“Impact ventures”},{ic:“🤖”,n:“AI Ethics Researcher”,sal:”$80–160k”,tag:“Responsible AI”}],
+“Ч+экстремальная”:       [{ic:“🚒”,n:“Emergency Medicine Physician”,sal:”$120–280k”,tag:“ER & trauma”},{ic:“🌍”,n:“Humanitarian Aid Worker”,sal:”$45–90k”,tag:“UNHCR, MSF, ICRC”},{ic:“🛡”,n:“Military Psychologist”,sal:”$65–120k”,tag:“Defence & VA”},{ic:“⚖️”,n:“Human Rights Lawyer”,sal:”$50–110k”,tag:“International law”}],
+};
+
+// ================================================================
+// BATTERY SESSION STATE
+// ================================================================
+const BATTERY = {
+blocks: [‘klimov’,‘riasec’,‘interests’],
+labels: [‘Блок 1 — Тип профессиональной среды’,‘Блок 2 — Тип личности RIASEC’,‘Блок 3 — Карта интересов’],
+icons: [‘🌿’,‘🎯’,‘🗺’],
+sources: [‘По классификации Климова Е.А.’,‘По методике Голланда (RIASEC), адапт. Резапкина’,‘По методике Голомштока’],
+counts: [20, 30, 48],
+total: 98, // 20+18+48
+};
+
+// Per-block state
+let batteryActive = false;
+let curBlock = 0;       // 0,1,2
+let curQinBlock = 0;
+let blockAnswers = [[],[],[]];  // answers per block
+let blockScores = [{},{},{}];  // computed scores per block
+
+// Legacy single-test state (kept for backwards compat)
+let curTestId=null, curQ=0, answers=[], scores={};
+
+function initCards(){
+// Single battery card on home screen
+document.getElementById(‘tests-grid’).innerHTML = ` <div class="test-card battery-card" onclick="startBattery()" style="grid-column:1/-1;max-width:600px"> <div class="card-accent-line" style="background:linear-gradient(90deg,var(--sage),var(--accent),var(--slate))"></div> <div class="card-num" style="color:var(--accent)">Комплексная диагностика · 3 методики</div> <div style="display:flex;gap:12px;margin-bottom:20px;flex-wrap:wrap"> ${BATTERY.blocks.map((b,i)=>`<div style="display:flex;align-items:center;gap:6px;font-size:13px;background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:6px 12px">
+<span>${BATTERY.icons[i]}</span>
+<span style="color:var(--text2);font-weight:600">${[‘Климов’,‘RIASEC’,‘Карта интересов’][i]}</span>
+<span style="color:var(--text3);font-size:11px">${BATTERY.counts[i]} вопр.</span>
+</div>`).join('')} </div> <div class="card-title">Профориентационная батарея</div> <div class="card-desc">Три методики в одном сеансе — тип профессиональной среды, характер деятельности и карта интересов. Результаты интерпретируются совместно, выявляя сильные сигналы и противоречия.</div> <div class="card-footer"> <span>⏱ ~30 мин</span> <span>📋 ${BATTERY.total} вопросов</span> <span>🎓 Интегральный результат</span> </div> <div class="card-source">📖 Климов Е.А. · Голланд RIASEC · Голомшток А.Е. · Адаптация 2025</div> </div>`;
+}
+
+function startBattery(){
+batteryActive = true;
+curBlock = 0;
+curQinBlock = 0;
+blockAnswers = [[],[],[]];
+blockScores = [{},{},{}];
+showScreen(‘s-quiz’);
+renderBatteryQ();
+}
+
+function renderBatteryQ(){
+document.getElementById(‘btn-next’).style.visibility=‘visible’;
+const block = BATTERY.blocks[curBlock];
+const blockLabel = BATTERY.labels[curBlock];
+const blockIcon = BATTERY.icons[curBlock];
+
+// Global progress across all blocks
+const qBefore = BATTERY.counts.slice(0, curBlock).reduce((a,b)=>a+b, 0);
+const globalQ = qBefore + curQinBlock;
+const globalTotal = BATTERY.total;
+document.getElementById(‘prog-fill’).style.width = (globalQ / globalTotal * 100) + ‘%’;
+
+// Block progress label
+document.getElementById(‘prog-txt’).textContent = `${globalQ+1} / ${globalTotal}`;
+document.getElementById(‘q-title’).textContent = `${blockIcon} ${blockLabel}`;
+
+// Block subtitle with mini progress dots
+const dotsHTML = BATTERY.blocks.map((_,i) => {
+if(i < curBlock) return `<span style="color:var(--sage);font-size:13px">✓</span>`;
+if(i === curBlock) return `<span style="color:var(--accent);font-weight:700;font-size:12px">${i+1}</span>`;
+return `<span style="color:var(--text3);font-size:12px">○</span>`;
+}).join(’<span style="color:var(--border2);margin:0 4px">—</span>’);
+
+const subEl = document.getElementById(‘q-subtitle’);
+if(subEl) subEl.innerHTML = `<span style="display:inline-flex;align-items:center;gap:8px">${dotsHTML}</span> &nbsp;·&nbsp; ${BATTERY.sources[curBlock]}`;
+
+document.getElementById(‘q-num’).textContent = `Вопрос ${curQinBlock + 1} из ${BATTERY.counts[curBlock]}`;
+document.getElementById(‘btn-prev’).style.visibility = (curBlock === 0 && curQinBlock === 0) ? ‘hidden’ : ‘visible’;
+const isLastBlock = curBlock === BATTERY.blocks.length - 1;
+const isLastQ = curQinBlock === BATTERY.counts[curBlock] - 1;
+document.getElementById(‘btn-next’).textContent = (isLastBlock && isLastQ) ? ‘Завершить ✓’ : ‘Далее →’;
+
+// Render question by block type
+let qText = ‘’, optsHTML = ‘’;
+if(block === ‘klimov’){
+const q = KLIMOV_Q[curQinBlock];
+qText = q.t;
+const labels = [[‘✓ Да, согласен’,’+’],[’— Сомневаюсь’,‘0’],[‘✗ Нет, не согласен’,’-’]];
+optsHTML = labels.map(([lbl,val],i)=>` <button class="opt${blockAnswers[curBlock][curQinBlock]===val?' picked':''}" onclick="batteryPick('${val}',this)"> <span class="opt-key">${['✓','○','✗'][i]}</span>${lbl} </button>`).join(’’);
+
+} else if(block === ‘riasec’){
+const q = RIASEC_Q[curQinBlock];
+if(!q){ return; }
+qText = q.t;
+const opts2 = q.opts.map((o,i)=>{
+const picked = blockAnswers[curBlock][curQinBlock]===i;
+return ‘<button class="opt'+(picked?' picked':'')+'" onclick="batteryPick('+i+',this)"><span class="opt-key">’+String.fromCharCode(65+i)+’</span>’+o+’</button>’;
+});
+optsHTML = opts2.join(’’);
+} else if(block === ‘interests’){
+const q = INTEREST_Q[curQinBlock];
+qText = q;
+const cluster = INTEREST_CLUSTERS[curQinBlock % 16];
+const lbls=[[’++’,‘Очень нравится’],[’+’,‘Нравится’],[‘0’,‘Сомневаюсь’],[‘−’,‘Не нравится’],[‘−−’,‘Совсем нет’]];
+optsHTML = `<div style="font-size:11px;color:var(--accent);font-weight:700;letter-spacing:1px;margin-bottom:12px;text-transform:uppercase">Сфера: ${cluster}</div> <div class="likert-row">${lbls.map(([val,hint])=>`
+<button class="likert-btn${blockAnswers[curBlock][curQinBlock]===val?' picked':''}" onclick="batteryPickLikert('${val}',this)" title="${hint}">${val}</button>`).join('')} </div> <div class="likert-hint">++ очень нравится · + нравится · 0 сомневаюсь · − не нравится · −− совсем нет</div>`;
+}
+document.getElementById(‘q-text’).textContent = qText;
+document.getElementById(‘opts’).innerHTML = optsHTML;
+}
+
+function batteryPick(val, el){
+blockAnswers[curBlock][curQinBlock] = val;
+document.querySelectorAll(’.opt’).forEach(o=>o.classList.remove(‘picked’));
+if(el) el.classList.add(‘picked’);
+}
+function batteryPickLikert(val, el){
+blockAnswers[curBlock][curQinBlock] = val;
+document.querySelectorAll(’.likert-btn’).forEach(b=>b.classList.remove(‘picked’));
+if(el) el.classList.add(‘picked’);
+}
+
+function nextQ(){
+if(blockAnswers[curBlock][curQinBlock] === undefined){
+document.getElementById(‘opts’).animate([{opacity:.5},{opacity:1}],{duration:300});
+return;
+}
+const blockLen = BATTERY.counts[curBlock];
+if(curQinBlock < blockLen - 1){
+curQinBlock++;
+renderBatteryQ();
+} else {
+// Compute this block’s scores then move on or finish
+computeBlockScore(curBlock);
+if(curBlock < BATTERY.blocks.length - 1){
+curBlock++;
+curQinBlock = 0;
+showBlockTransition();
+} else {
+showIntegratedResults();
+}
+}
+}
+
+function prevQ(){
+if(curQinBlock > 0){
+curQinBlock–;
+renderBatteryQ();
+} else if(curBlock > 0){
+curBlock–;
+curQinBlock = BATTERY.counts[curBlock] - 1;
+renderBatteryQ();
+}
+}
+
+function showBlockTransition(){
+const nextBlock = curBlock;
+const prevIcon = BATTERY.icons[nextBlock-1];
+const prevLabel = [‘Климов’,‘RIASEC’,‘Карта интересов’][nextBlock-1];
+const nextIcon = BATTERY.icons[nextBlock];
+const nextLabel = [‘Климов’,‘RIASEC’,‘Карта интересов’][nextBlock];
+
+document.getElementById(‘q-title’).textContent = `${prevIcon} Блок завершён`;
+if(document.getElementById(‘q-subtitle’))
+document.getElementById(‘q-subtitle’).textContent = ‘’;
+document.getElementById(‘q-num’).textContent = ‘’;
+document.getElementById(‘q-text’).textContent = ‘’;
+document.getElementById(‘opts’).innerHTML = ` <div style="text-align:center;padding:32px 0"> <div style="font-size:48px;margin-bottom:16px">${prevIcon}</div> <div style="font-family:var(--font-serif);font-size:24px;font-weight:700;margin-bottom:8px;color:var(--text)">«${prevLabel}» завершён</div> <div style="font-size:14px;color:var(--text3);margin-bottom:28px">Следующий блок: ${nextIcon} ${nextLabel} · ${BATTERY.counts[nextBlock]} вопросов</div> <button class="btn btn-accent" onclick="renderBatteryQ()" style="margin:0 auto">Продолжить →</button> </div>`;
+document.getElementById(‘btn-prev’).style.visibility=‘hidden’;
+document.getElementById(‘btn-next’).style.visibility=‘hidden’;
+}
+
+// ================================================================
+// SCORING — compute per block
+// ================================================================
+function computeBlockScore(blockIdx){
+const block = BATTERY.blocks[blockIdx];
+const ans = blockAnswers[blockIdx];
+
+if(block === ‘klimov’){
+const sc = {П:0,Т:0,З:0,Х:0,Ч:0};
+ans.forEach((a,i)=>{
+const q = KLIMOV_Q[i];
+if(!q) return;
+if(a===’+’) sc[q.col] += q.sc;
+else if(a===’-’) sc[q.col] -= q.sc;
+});
+blockScores[0] = sc;
+
+} else if(block === ‘riasec’){
+const sc = {R:0,I:0,A:0,S:0,E:0,C:0};
+ans.forEach((idx,i)=>{
+if(idx!==undefined && RIASEC_Q[i]) sc[RIASEC_Q[i].map[idx]]++;
+});
+blockScores[1] = sc;
+
+} else if(block === ‘interests’){
+const n = 16;
+const net = new Array(n).fill(0);
+const SCORES = {’++’:2,’+’:1,‘0’:0,‘−’:-1,‘−−’:-2};
+ans.forEach((val,i)=>{
+if(val === undefined) return;
+const si = i % n;
+net[si] += (SCORES[val] || 0);
+});
+blockScores[2] = net; // array indexed by cluster
+}
+}
+
+// ================================================================
+// INTEGRATED RESULTS
+// ================================================================
+function showIntegratedResults(){
+showScreen(‘s-results’);
+
+// ── SCORE COMPUTATION ────────────────────────────────────────────
+const klimSc = blockScores[0];
+const klimSorted = Object.entries(klimSc).sort((a,b)=>b[1]-a[1]);
+const klimTop = klimSorted[0][0];
+const klimData = KLIMOV_TYPES[klimTop];
+
+const yoSc = blockScores[1];
+const yoSorted = Object.entries(yoSc).sort((a,b)=>b[1]-a[1]);
+const yoTop = yoSorted[0][0];
+const riasecTop = yoTop;
+const riasecData = RIASEC_TYPES[riasecTop] || RIASEC_TYPES[‘S’];
+const yoData = riasecData;
+const riasecCode = yoSorted.slice(0,3).map(([k])=>k).join(’’);
+
+const intNet = blockScores[2];
+const intSorted = […INTEREST_CLUSTERS.map((name,i)=>({name,score:intNet[i]}))].sort((a,b)=>b.score-a.score);
+const intTop3 = intSorted.slice(0,3).map(x=>x.name);
+const intBot3 = intSorted.slice(-3).filter(x=>x.score<0).map(x=>x.name);
+
+// Store for save function
+window._batteryKlimTop = klimTop;
+window._batteryYoTop = yoTop;
+window._batteryIntTop3 = intTop3;
+
+// ── CONVERGENCE ──────────────────────────────────────────────────
+const klimovExpectedYo = KLIMOV_TO_YOVAISHI[klimTop]||[];
+const yoExpectedClusters = YOVAISHI_TO_CLUSTERS[yoTop]||[];
+const klimYoMatch = klimovExpectedYo.includes(yoTop);
+const yoClustersMatch = intTop3.filter(c=>yoExpectedClusters.includes(c)).length;
+const convergence = (klimYoMatch?1:0) + Math.min(yoClustersMatch,2);
+
+// ── SYNTHESIS ────────────────────────────────────────────────────
+const SYNTHESIS = {
+“П+с людьми”:           “Тебе важно работать с живым миром и помогать людям. Это медицина, ветеринария, экология, педагогика естественных наук, биотехнологии.”,
+“П+исследовательская”:  “Ты хочешь изучать живой мир через науку. Это биология, генетика, экология, биоинформатика, фармакология, климатология.”,
+“П+производство”:       “Тебе нравится работать с природой через технологии. Это AgriTech, пищевые технологии, биотехническое производство.”,
+“П+эстетическая”:       “Ты видишь красоту природы и хочешь её передавать. Это научная иллюстрация, документальное кино, экодизайн, ландшафтная архитектура.”,
+“П+экстремальная”:      “Тебя тянет к природе в сложных условиях. Это полевая биология, геология, морские исследования, экспедиционная работа.”,
+“П+планово-экономическая”:“Ты анализируешь природу как систему. Это ESG-аналитика, экологический консалтинг, климатические финансы, агробизнес.”,
+“Т+производство”:       “Ты прирождённый инженер — создаёшь и налаживаешь системы. Это робототехника, электромобили, авиация, промышленная автоматизация.”,
+“Т+исследовательская”:  “Ты соединяешь технику и науку. Это материаловедение, R&D-инженерия, квантовые технологии, фотоника.”,
+“Т+с людьми”:           “Ты технарь, который умеет работать с людьми. Это технический менеджмент, инженерная педагогика, технический продакт-менеджмент.”,
+“Т+эстетическая”:       “Ты соединяешь инженерию и дизайн. Это архитектура, промышленный дизайн, UX-инженерия, дизайн транспорта.”,
+“Т+планово-экономическая”:“Тебе нравится организовывать технические процессы. Это BIM-проектирование, управление строительством, промышленный PM.”,
+“Т+экстремальная”:      “Ты инженер, которого привлекает риск. Это испытательная авиация, беспилотные системы, военная инженерия.”,
+“З+исследовательская”:  “Ты мыслишь данными и алгоритмами. Это Data Science, ML-инженерия, квантовые вычисления, финансовая математика.”,
+“З+производство”:       “Ты строишь цифровые системы. Это разработка ПО, DevOps, встраиваемые системы, сетевая инженерия.”,
+“З+планово-экономическая”:“Ты соединяешь аналитику и бизнес. Это финтех, бизнес-аналитика, алгоритмический трейдинг, продакт-менеджмент в IT.”,
+“З+с людьми”:           “Ты переводишь данные в понятный язык. Это UX Research, EdTech, data-журналистика, поведенческая аналитика.”,
+“З+эстетическая”:       “Ты на стыке кода и творчества. Это геймдев, creative technology, motion design, цифровое искусство.”,
+“З+экстремальная”:      “Ты аналитик с интересом к риску. Это кибербезопасность, цифровая криминалистика, разведывательная аналитика.”,
+“Х+эстетическая”:       “Ты живёшь творчеством. Это арт-дирекция, геймдизайн, кинорежиссура, анимация, дизайн пространств.”,
+“Х+исследовательская”:  “Тебе интересно изучать культуру и искусство. Это культурология, арт-критика, документальное кино.”,
+“Х+с людьми”:           “Твоё творчество направлено на людей. Это арт-терапия, педагогика искусств, бренд-стратегия, ивент-дизайн.”,
+“Х+производство”:       “Ты воплощаешь идеи в материальных формах. Это 3D/CGI, fashion design, дизайн интерьеров.”,
+“Х+планово-экономическая”:“Ты управляешь творческими проектами. Это кинопродюсирование, creative PM, арт-рынок, контент-стратегия.”,
+“Х+экстремальная”:      “Твоё творчество связано с риском и движением. Это каскадёрство, военный фотограф, приключенческие медиа.”,
+“Ч+с людьми”:           “Ты рождён для работы с людьми. Это психология, медицина, педагогика, HR, социальная работа, коучинг.”,
+“Ч+исследовательская”:  “Ты изучаешь людей как систему. Это поведенческая наука, нейропсихология, социология, клинические исследования.”,
+“Ч+планово-экономическая”:“Ты строишь системы для людей. Это корпоративное право, дипломатия, управление НКО, EdTech.”,
+“Ч+эстетическая”:       “Ты помогаешь людям через искусство. Это арт-терапия, преподавание творческих дисциплин, PR, социальное кино.”,
+“Ч+производство”:       “Ты создаёшь продукты для людей. Это healthcare management, EdTech-разработка, AI-этика.”,
+“Ч+экстремальная”:      “Ты помогаешь людям в кризисных ситуациях. Это экстренная медицина, гуманитарная помощь, правозащита.”,
+};
+const INTEREST_ADD = {
+“IT и программирование”:“Ведущий интерес — цифровые технологии.”,
+“Медицина и здоровье”:“Ведущий интерес — здравоохранение.”,
+“Право и общество”:“Ведущий интерес — право и справедливость.”,
+“Образование и коучинг”:“Ведущий интерес — обучение и развитие.”,
+“Экономика и финансы”:“Ведущий интерес — бизнес и финансы.”,
+“Живая природа”:“Ведущий интерес — биология и экология.”,
+“Искусство и дизайн”:“Ведущий интерес — визуальное творчество.”,
+“Музыка и сцена”:“Ведущий интерес — исполнительское искусство.”,
+“Медиа и коммуникации”:“Ведущий интерес — медиа и журналистика.”,
+“Экология и устойчивость”:“Ведущий интерес — устойчивое развитие.”,
+“Точные науки”:“Ведущий интерес — математика и точные науки.”,
+“Физика и инженерия”:“Ведущий интерес — физика и инженерия.”,
+“Химия и материалы”:“Ведущий интерес — химия и материаловедение.”,
+“Строительство и архитектура”:“Ведущий интерес — архитектура и строительство.”,
+“Транспорт и логистика”:“Ведущий интерес — транспорт и логистика.”,
+“Спорт и движение”:“Ведущий интерес — спорт.”,
+};
+const synthKey = klimTop+’+’+yoTop;
+const synthBase = SYNTHESIS[synthKey]||(klimData.name.replace(/Человек — /,’’)+’ + ‘+yoData.name+’: ‘+intTop3.join(’, ‘));
+const synthAdd = INTEREST_ADD[intTop3[0]]||’’;
+const synthText = synthBase + (synthAdd?’ ‘+synthAdd:’’);
+window._batterySynthText = synthText;
+
+// ── INTEGRATED PROFESSIONS ────────────────────────────────────────
+const integKey = klimTop+’+’+yoTop;
+const integratedProfs = INTEGRATED_PROFS[integKey]||INTEGRATED_PROFS[klimTop+’+с людьми’]||[];
+
+// ── UNIVERSITY MATCHING ───────────────────────────────────────────
+const uniTags = [klimData.profs, yoTop, …intTop3.map(c=>c.toLowerCase()), …Object.entries(yoSc).sort((a,b)=>b[1]-a[1]).slice(0,2).map(([k])=>k)];
+const unis = matchUnis(uniTags);
+const CLABELS = {UK:‘🇬🇧 Великобритания’,USA:‘🇺🇸 США’,Australia:‘🇦🇺 Австралия’,Hungary:‘🇭🇺 Венгрия’,Cyprus:‘🇨🇾 Кипр’};
+
+const CLRS = [’#d4a96a’,’#6ab187’,’#82aed4’,’#c49a3c’,’#d4849a’,’#5c6bc0’,’#00796b’,’#558b2f’];
+
+// ── PROFESSIONS HTML ─────────────────────────────────────────────
+let intProfHTML = ‘’;
+if(integratedProfs.length){
+integratedProfs.forEach(p=>{
+intProfHTML += ‘<div class="prof-item"><div class="prof-item-icon">’+p.ic+’</div><div class="prof-item-info"><div class="prof-item-name">’+p.n+’</div><div class="prof-item-sal">’+p.sal+’ / year</div><div class="prof-item-tag">’+p.tag+’</div></div></div>’;
+});
+} else {
+intProfHTML = ‘<div style="color:var(--text3);font-size:13px">Обсудите индивидуально с психологом.</div>’;
+}
+
+let sphereProfHTML = ‘’;
+intTop3.slice(0,2).forEach(sn=>{
+const ps = SPHERE_PROFS[sn]||[];
+if(!ps.length) return;
+sphereProfHTML += ‘<div style="margin-bottom:16px"><div style="font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--text3);margin-bottom:10px">’+sn+’</div><div class="prof-grid">’;
+ps.forEach(p=>{
+const sp=p.indexOf(’ ‘); const ic=p.slice(0,sp); const rest=p.slice(sp+1);
+const di=rest.indexOf(’ · ‘); const nm=di>=0?rest.slice(0,di):rest; const sal=di>=0?rest.slice(di+3):’’;
+sphereProfHTML += ‘<div class="prof-item"><div class="prof-item-icon">’+ic+’</div><div class="prof-item-info"><div class="prof-item-name">’+nm+’</div>’+(sal?’<div class="prof-item-sal">’+sal+’ / year</div>’:’’)+’</div></div>’;
+});
+sphereProfHTML += ‘</div></div>’;
+});
+
+// ── UNIVERSITY HTML ───────────────────────────────────────────────
+const countries = […new Set(unis.map(u=>u.c))];
+let uniFilters = ‘<button class="ftab on" onclick="fUni(\'all\',this)">Все (’+unis.length+’)</button>’;
+countries.forEach(c=>{ uniFilters += ‘<button class="ftab" onclick="fUni(\''+c+'\',this)">’+(CLABELS[c]||c)+’ (’+unis.filter(u=>u.c===c).length+’)</button>’; });
+const qsTabs = ‘<button class="ftab on" onclick="fQS(\'all\',this)">Все рейтинги</button>’+[1,2,3,4].filter(t=>unis.some(u=>u.t===t)).map(t=>’<button class="ftab" onclick="fQS('+t+',this)">’+QSL[t]+’</button>’).join(’’);
+let uniCards = ‘’;
+unis.forEach(u=>{ uniCards += ‘<div class="uni-card" data-c="'+u.c+'" data-t="'+u.t+'"><span class="qs-badge '+QSCLS[u.t]+'">’+(u.qs?’#’+u.qs:QSL[u.t])+’</span><span class="uni-flag">’+u.f+’</span><div class="uni-name">’+u.n+’</div><div class="uni-country">’+(CLABELS[u.c]||u.c)+’</div><div class="subj-tags">’+u.subj.slice(0,3).map(s=>’<span class="subj-tag">’+s+’</span>’).join(’’)+’</div>’+(u.score>=2?’<div class="uni-match">● Высокое совпадение</div>’:’’)+’</div>’; });
+
+// ════════════════════════════════════════════════════════════════
+// STUDENT VIEW — simple, inspiring, actionable
+// ════════════════════════════════════════════════════════════════
+const studentHTML =
+‘<button class="back-btn" onclick="goHome()">← Начать заново</button>’
+
+```
+// Header
++'<div class="res-hero">'
+  +'<div style="font-size:56px;margin-bottom:16px">'+klimData.emoji+yoData.emoji+'</div>'
+  +'<div class="res-title">Твой профессиональный профиль</div>'
+  +'<div class="res-sub">Результат трёх методик</div>'
++'</div>'
+
+// MAIN SYNTHESIS — big, clear, first thing student sees
++'<div style="background:linear-gradient(135deg,rgba(154,107,46,.08),rgba(58,122,82,.05));border:2px solid rgba(154,107,46,.3);border-radius:20px;padding:28px;margin-bottom:20px">'
+  +'<div style="font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--accent);margin-bottom:12px">✦ Кем тебе стоит быть</div>'
+  +'<div style="font-size:18px;font-weight:500;color:var(--text);line-height:1.75">'+synthText+'</div>'
++'</div>'
+
+// Three results as compact badges
++'<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:20px">'
+  +'<div style="background:var(--bg2);border:1px solid rgba(106,177,135,.3);border-radius:14px;padding:14px;text-align:center">'
+    +'<div style="font-size:10px;color:var(--sage);font-weight:700;letter-spacing:1.5px;margin-bottom:6px">СРЕДА</div>'
+    +'<div style="font-size:13px;font-weight:600;color:var(--text)">'+klimData.name.replace('Человек — ','')+'</div>'
+  +'</div>'
+  +'<div style="background:var(--bg2);border:1px solid rgba(212,169,106,.3);border-radius:14px;padding:14px;text-align:center">'
+    +'<div style="font-size:10px;color:var(--accent);font-weight:700;letter-spacing:1.5px;margin-bottom:6px">RIASEC</div>'
+    +'<div style="font-size:13px;font-weight:600;color:var(--text)">'+riasecData.name+' ('+riasecCode+')'+'</div>'
+  +'</div>'
+  +'<div style="background:var(--bg2);border:1px solid rgba(130,174,212,.3);border-radius:14px;padding:14px;text-align:center">'
+    +'<div style="font-size:10px;color:var(--slate);font-weight:700;letter-spacing:1.5px;margin-bottom:6px">СФЕРА</div>'
+    +'<div style="font-size:12px;font-weight:600;color:var(--text)">'+intTop3[0]+'</div>'
+  +'</div>'
++'</div>'
+
+// Professions
++'<div class="rcard">'
+  +'<div class="rcard-label">Профессии, которые тебе подходят</div>'
+  +'<div class="prof-grid">'+intProfHTML+'</div>'
++'</div>'
+
++'<div class="rcard">'
+  +'<div class="rcard-label">Ещё варианты по твоим интересам</div>'
+  +sphereProfHTML
++'</div>'
+
+// What to do next
++'<div style="background:rgba(58,122,82,.05);border:1px solid rgba(58,122,82,.15);border-radius:18px;padding:24px;margin-bottom:20px">'
+  +'<div class="rcard-label" style="margin-bottom:14px">Что делать прямо сейчас</div>'
+  +'<div class="tip-row"><div class="tip-ic">🎯</div><div class="tip-txt"><strong>Проверь на практике:</strong> найди стажировку, онлайн-курс или волонтёрский проект в одной из рекомендованных сфер. 2–3 недели реального опыта важнее любого теста.</div></div>'
+  +'<div class="tip-row"><div class="tip-ic">🌍</div><div class="tip-txt"><strong>Поговори с профессионалом:</strong> найди в LinkedIn 5 человек с похожим профилем — напиши им, большинство охотно отвечают на вопросы о своём пути.</div></div>'
+  +'<div class="tip-row"><div class="tip-ic">🎓</div><div class="tip-txt"><strong>Обсуди с психологом:</strong> результаты сохранятся — на встрече разберёте детали и составите план.</div></div>'
++'</div>'
+
+// Universities
++'<div class="rcard">'
+  +'<div class="rcard-label">Подходящие университеты</div>'
+  +'<div class="ftabs" id="c-ftabs">'+uniFilters+'</div>'
+  +'<div class="ftabs" style="margin-bottom:12px" id="qs-ftabs">'+qsTabs+'</div>'
+  +'<div class="uni-grid" id="uni-grid">'+uniCards+'</div>'
++'</div>'
+
+// Save form
++'<div class="rcard">'
+  +'<div class="rcard-label">Сохранить результат</div>'
+  +'<p style="font-size:13px;color:var(--text3);margin-bottom:18px">Психолог увидит твой результат в своей панели и подготовится к встрече</p>'
+  +'<div id="save-form" class="save-form">'
+    +'<h3>Твои данные</h3>'
+    +'<div class="form-row">'
+      +'<input class="form-input" id="inp-name" placeholder="Имя и Фамилия *">'
+      +'<input class="form-input" id="inp-class" placeholder="Класс (11А)">'
+    +'</div>'
+    +'<div class="form-row">'
+      +'<input class="form-input" id="inp-age" placeholder="Возраст">'
+      +'<input class="form-input" id="inp-email" placeholder="Email">'
+    +'</div>'
+    +'<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:6px">'
+      +'<button class="btn btn-accent" onclick="saveBatteryResult()">Сохранить</button>'
+      +'<button class="btn btn-outline btn-sm" onclick="document.getElementById(&quot;save-form&quot;).classList.add(&quot;hidden&quot;)">Пропустить</button>'
+    +'</div>'
+  +'</div>'
+  +'<div id="save-ok" class="hidden" style="padding:18px;background:rgba(58,122,82,.08);border:1px solid rgba(58,122,82,.25);border-radius:12px;color:var(--sage);font-weight:600;text-align:center">✓ Сохранено! Психолог увидит твой результат.</div>'
++'</div>'
++'<div style="text-align:center;padding:20px 0 40px">'
+  +'<button class="btn btn-dark" onclick="goHome()">← Пройти снова</button>'
++'</div>';
+```
+
+document.getElementById(‘results-content’).innerHTML = studentHTML;
+// Pre-fill save form with onboarding data
+setTimeout(()=>{
+var ni = document.getElementById(‘inp-name’);
+var ci = document.getElementById(‘inp-class’);
+var ai = document.getElementById(‘inp-age’);
+if(ni && window._prefillName && !ni.value) ni.value = window._prefillName;
+if(ci && window._prefillClass && !ci.value) ci.value = window._prefillClass;
+if(ai && window._onbGender && !ai.value) ai.value = ‘’;
+}, 150);
+
+// Animate bars if any
+setTimeout(()=>{
+document.querySelectorAll(’.bar-fill[data-w]’).forEach(el=>{
+const w=el.dataset.w; el.style.width=‘0’;
+setTimeout(()=>{el.style.width=w;},100);
+});
+},250);
+}
+
+// Global uni filter state
+let _uniCountry=‘all’, _uniTier=‘all’;
+function fUni(c,btn){
+_uniCountry=c;
+document.querySelectorAll(’#c-ftabs .ftab’).forEach(b=>b.classList.remove(‘on’));
+btn.classList.add(‘on’);
+_applyUniFilter();
+}
+function fQS(t,btn){
+_uniTier=String(t);
+document.querySelectorAll(’#qs-ftabs .ftab’).forEach(b=>b.classList.remove(‘on’));
+btn.classList.add(‘on’);
+_applyUniFilter();
+}
+function _applyUniFilter(){
+document.querySelectorAll(’.uni-card’).forEach(card=>{
+const cOk = _uniCountry===‘all’ || card.dataset.c===_uniCountry;
+const tOk = _uniTier===‘all’ || card.dataset.t===_uniTier;
+card.classList.toggle(‘hidden’, !(cOk&&tOk));
+});
+}
+
+function saveBatteryResult(){
+var klimTop = window._batteryKlimTop || ‘’;
+var riasecTop = window._batteryYoTop || ‘’;
+var riasecCode = window._batteryRiasecCode || riasecTop;
+var synthText = window._batterySynthText || ‘’;
+var intTop3 = window._batteryIntTop3 || [];
+var nameEl = document.getElementById(‘inp-name’);
+var name = nameEl ? nameEl.value.trim() : ‘’;
+if(!name){ if(nameEl) nameEl.style.borderColor=’#a03050’; return; }
+var klimData = KLIMOV_TYPES[klimTop] || {};
+var riasecData = RIASEC_TYPES[riasecTop] || {};
+var klimName = (klimData.name || klimTop).replace(/Человек — /,’’);
+var topName = klimName + ’ · ’ + (riasecData.name || riasecTop) + ’ (’ + riasecCode + ‘)’;
+// Get class - avoid duplication from prefill
+var classEl = document.getElementById(‘inp-class’);
+var className = classEl ? classEl.value.trim() : ‘’;
+// Remove duplicate if prefill wrote it twice
+if(className.length > 0){
+var half = Math.floor(className.length/2);
+if(className.slice(0,half) === className.slice(half)) className = className.slice(0,half);
+}
+var ageEl = document.getElementById(‘inp-age’);
+var emailEl = document.getElementById(‘inp-email’);
+var rec = {
+id: Date.now(),
+name: name,
+className: className,
+age: ageEl ? ageEl.value.trim() : ‘’,
+email: emailEl ? emailEl.value.trim() : ‘’,
+testId: ‘battery’,
+testTitle: ‘Комплексная батарея (3 методики)’,
+topName: topName,
+sorted: [klimData.name || klimTop, riasecData.name || riasecTop].concat(intTop3),
+klimovTop: klimTop,
+yovaishiTop: riasecTop,
+riasecCode: riasecCode,
+interestTop3: intTop3,
+synthText: synthText,
+date: new Date().toLocaleDateString(‘ru-RU’),
+ts: Date.now()
+};
+var all = getRecords();
+all.push(rec);
+try{ localStorage.setItem(‘profpath_v2’, JSON.stringify(all)); }catch(e){ window._memRecords = all; }
+var sf = document.getElementById(‘save-form’);
+var so = document.getElementById(‘save-ok’);
+if(sf) sf.classList.add(‘hidden’);
+if(so) so.classList.remove(‘hidden’);
+}
+
+// ================================================================
+// STORAGE & PANEL
+// ================================================================
+function getRecords(){try{return JSON.parse(localStorage.getItem(‘profpath_v2’)||’[]’);}catch(e){return window._memRecords||[];}}
+
+function showPanel(){setNav(‘nav-panel’);showScreen(‘s-panel’);renderPanel();}
+function renderPanel(){
+const recs=getRecords();
+document.getElementById(‘panel-stats’).innerHTML=` <div class="stat-box"><div class="stat-n">${recs.length}</div><div class="stat-l">Результатов</div></div> <div class="stat-box"><div class="stat-n">${[...new Set(recs.map(r=>r.name))].length}</div><div class="stat-l">Учеников</div></div> <div class="stat-box"><div class="stat-n">${[...new Set(recs.map(r=>r.className).filter(Boolean))].length}</div><div class="stat-l">Классов</div></div> <div class="stat-box"><div class="stat-n">${recs.filter(r=>r.testId==='battery').length}</div><div class="stat-l">Полных батарей</div></div>`;
+renderTable();
+}
+function renderTable(){
+const recs=getRecords();
+const q=(document.getElementById(‘panel-search’)?.value||’’).toLowerCase();
+const flt=[…recs].filter(r=>r.name.toLowerCase().includes(q)||(r.className||’’).toLowerCase().includes(q)).reverse();
+const wrap=document.getElementById(‘panel-tbl’);
+if(!flt.length){
+wrap.innerHTML=`<div class="empty-panel"><span class="empty-icon">📭</span><div>Результатов пока нет${q?' по запросу «'+q+'»':''}</div></div>`;
+return;
+}
+const TC=[‘t1’,‘t2’,‘t3’,‘t4’,‘t5’,‘t6’];
+wrap.innerHTML=`<div class="tbl"> <div class="tbl-hdr"><div>Ученик</div><div>Профиль</div><div>Класс</div><div>Методика</div><div>Дата</div></div> ${flt.map((r,i)=>`<div class="tbl-row" onclick="openDetail(${r.id})">
+<div class="tbl-name">${r.name}</div>
+<div><span class="type-chip ${TC[i%6]}">${(r.topName||’—’).substring(0,26)}</span></div>
+<div style="color:var(--text3)">${r.className||’—’}</div>
+<div style="color:var(--text3);font-size:11px">${r.testTitle?.substring(0,22)||’—’}</div>
+<div style="color:var(--text3);font-size:12px">${r.date}</div>
+</div>`).join(’’)}
+
+  </div>`;
+}
+function openDetail(id){
+  const r=getRecords().find(rec=>rec.id===id);
+  if(!r) return;
+  const klimD = r.klimovTop ? KLIMOV_TYPES[r.klimovTop] : null;
+  const yoD = r.yovaishiTop ? RIASEC_TYPES[r.yovaishiTop] : null;
+  const unis = matchUnis((r.sorted||[]).map(s=>s.toLowerCase())).slice(0,8);
+  const uniList=unis.map(u=>'<span style="font-size:11px;padding:3px 9px;border-radius:7px;background:var(--bg3);border:1px solid var(--border);font-weight:600;display:inline-block;margin:3px;color:var(--text2)">'+u.f+' '+u.n+'</span>').join('');
+
+const klimovExpected = r.klimovTop ? (KLIMOV_TO_YOVAISHI[r.klimovTop]||[]) : [];
+const klimYoMatch = r.yovaishiTop && klimovExpected.includes(r.yovaishiTop);
+const yoExpected = r.yovaishiTop ? (YOVAISHI_TO_CLUSTERS[r.yovaishiTop]||[]) : [];
+const intMatch = (r.interestTop3||[]).filter(c=>yoExpected.includes(c)).length;
+const conv = (klimYoMatch?1:0) + Math.min(intMatch,2);
+const convLabel = conv>=3?‘🟢 Высокая’:conv===2?‘🟡 Умеренная’:conv===1?‘🟠 Частичная’:‘🔴 Противоречия’;
+
+const topics = [];
+if(!klimYoMatch && klimD && yoD) topics.push(‘Климов: «’+klimD.name.replace(/Человек — /,’’)+’» vs RIASEC: «’+yoD.name+’» — обсудить характер желаемой работы’);
+if(intMatch===0 && (r.interestTop3||[]).length) topics.push(‘Интересы (’+r.interestTop3.slice(0,2).join(’, ‘)+’) расходятся со склонностью — проверить активный vs пассивный интерес’);
+let topicsHTML=’’;
+topics.forEach(t=>{ topicsHTML+=’<div style="font-size:12px;color:var(--text3);padding:8px 12px;background:var(--bg3);border-radius:8px;margin-bottom:6px;border-left:2px solid var(--accent)">⚡ ‘+t+’</div>’; });
+
+const modalHTML =
+‘<div style="margin-bottom:20px">’
++’<div style="font-family:var(--font-serif);font-size:26px;font-weight:700;color:var(--text)">’+r.name+’</div>’
++’<div style="font-size:13px;color:var(--text3);margin-top:4px">’+(r.className?r.className+’ · ‘:’’)+(r.age?r.age+’ лет · ‘:’’)+r.date+’</div>’
++’</div>’
++(r.synthText?’<div style="background:rgba(154,107,46,.06);border:1px solid rgba(154,107,46,.22);border-radius:12px;padding:16px 18px;margin-bottom:16px"><div style="font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--accent);margin-bottom:8px">Итог — что сказать ученику</div><div style="font-size:14px;color:var(--text);line-height:1.65">’+r.synthText+’</div></div>’:’’)
++’<div style="display:grid;gap:8px;margin-bottom:16px">’
++(klimD?’<div style="background:var(--bg2);border-left:3px solid var(--sage);border-radius:10px;padding:12px 16px"><div style="font-size:10px;font-weight:700;letter-spacing:1.5px;color:var(--sage);margin-bottom:4px">КЛИМОВ — тип рабочей среды</div><div style="font-size:15px;font-weight:700;color:var(--text)">’+klimD.name+’</div><div style="font-size:12px;color:var(--text3);margin-top:4px">’+klimD.traits.join(’ · ‘)+’</div></div>’:’’)
++(yoD?’<div style="background:var(--bg2);border-left:3px solid var(--accent);border-radius:10px;padding:12px 16px"><div style="font-size:10px;font-weight:700;letter-spacing:1.5px;color:var(--accent);margin-bottom:4px">RIASEC (ГОЛЛАНД) — тип личности</div><div style="font-size:15px;font-weight:700;color:var(--text)">’+yoD.name+’</div><div style="font-size:12px;color:var(--text3);margin-top:4px">’+yoD.traits.join(’ · ‘)+’</div></div>’:’’)
++((r.interestTop3||[]).length?’<div style="background:var(--bg2);border-left:3px solid var(--slate);border-radius:10px;padding:12px 16px"><div style="font-size:10px;font-weight:700;letter-spacing:1.5px;color:var(--slate);margin-bottom:4px">КАРТА ИНТЕРЕСОВ — предметные области</div><div style="font-size:14px;font-weight:600;color:var(--text)">’+r.interestTop3.join(’ · ‘)+’</div></div>’:’’)
++’</div>’
++’<div style="background:var(--bg3);border-radius:10px;padding:12px 16px;margin-bottom:16px">’
++’<span style="font-size:13px;font-weight:700;color:var(--text)">Согласованность: ‘+convLabel+’</span>’
++’</div>’
++(topicsHTML?’<div style="margin-bottom:16px"><div style="font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--text3);margin-bottom:8px">Темы для беседы с учеником</div>’+topicsHTML+’</div>’:’’)
++(klimD&&yoD?’<div style="background:rgba(58,92,128,.05);border:1px solid rgba(58,92,128,.15);border-radius:10px;padding:14px 16px;margin-bottom:16px"><div style="font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--slate);margin-bottom:8px">📋 Описания для анализа</div><div style="font-size:12px;color:var(--text3);line-height:1.7">’+(klimD?’<b style="color:var(--text)">Климов:</b> ‘+klimD.desc+’<br><br>’:’’)+(yoD?’<b style="color:var(--text)">RIASEC (Голланд):</b> ‘+yoD.desc:’’)+’</div></div>’:’’)
++(unis.length?’<div style="margin-bottom:16px"><div style="font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--text3);margin-bottom:8px">Рекомендуемые университеты</div><div>’+uniList+’</div></div>’:’’)
++’<button class="btn btn-outline btn-sm" style="color:var(--rose);border-color:rgba(212,132,154,.3)" onclick="delRecord('+r.id+')">Удалить запись</button>’;
+
+document.getElementById(‘modal-body’).innerHTML = modalHTML;
+document.getElementById(‘modal’).classList.remove(‘hidden’);
+}
+function closeModal(){document.getElementById(‘modal’).classList.add(‘hidden’);}
+window.delRecord=function(id){
+if(!confirm(‘Удалить?’)) return;
+const _rd=getRecords().filter(r=>r.id!==id);try{localStorage.setItem(‘profpath_v2’,JSON.stringify(_rd));}catch(e){window._memRecords=_rd;}
+closeModal();renderPanel();
+};
+function clearAll(){
+if(!confirm(‘Удалить все результаты?’)) return;
+try{localStorage.removeItem(‘profpath_v2’);}catch(e){}window._memRecords=[];renderPanel();
+}
+function exportCSV(){
+const recs=getRecords();
+if(!recs.length){alert(‘Нет данных’);return;}
+const rows=recs.map(r=>[r.name,r.className||’’,r.age||’’,r.email||’’,r.testTitle,r.topName,
+r.klimovTop?KLIMOV_TYPES[r.klimovTop]?.name||r.klimovTop:’’,
+r.yovaishiTop?RIASEC_TYPES[r.yovaishiTop]?.name||r.yovaishiTop:’’,
+(r.interestTop3||[]).join(’; ‘),r.date].map(v=>`"${String(v).replace(/"/g,'""')}"`).join(’,’));
+const csv=[‘Имя,Класс,Возраст,Email,Методика,Профиль,Климов,RIASEC,Топ-интересы,Дата’,…rows].join(’\n’);
+const a=document.createElement(‘a’);
+a.href=‘data:text/csv;charset=utf-8,\uFEFF’+encodeURIComponent(csv);
+a.download=‘proforientir_results.csv’;a.click();
+}
+
+// NAV
+function showScreen(id){document.querySelectorAll(’.screen’).forEach(s=>s.classList.remove(‘active’));document.getElementById(id).classList.add(‘active’);window.scrollTo(0,0);}
+function setNav(id){document.querySelectorAll(’.nav-btn’).forEach(b=>b.classList.remove(‘on’));document.getElementById(id)?.classList.add(‘on’);}
+function goHome(){setNav(‘nav-home’);showScreen(‘s-home’);batteryActive=false;}
+
+// ================================================================
+// ONBOARDING STATE — event listeners only (no onclick attributes)
+// ================================================================
+var _onbName = ‘’;
+var _onbGender = ‘’;
+var _onbClass = ‘’;
+
+function _onbCheck() {
+_onbName = (document.getElementById(‘onb-name’) ? document.getElementById(‘onb-name’).value.trim() : ‘’);
+var ready = _onbName.length >= 2 && _onbGender !== ‘’ && _onbClass !== ‘’;
+var btn = document.getElementById(‘onb-start’);
+if (btn) {
+btn.disabled = !ready;
+btn.style.opacity = ready ? ‘1’ : ‘.5’;
+btn.style.cursor = ready ? ‘pointer’ : ‘not-allowed’;
+}
+}
+
+function _initOnboarding() {
+// Name input
+var nameEl = document.getElementById(‘onb-name’);
+if (nameEl) {
+nameEl.addEventListener(‘input’, function() { _onbCheck(); });
+}
+
+// Gender buttons
+var genderBtns = document.querySelectorAll(’.gender-btn’);
+genderBtns.forEach(function(btn) {
+btn.addEventListener(‘click’, function() {
+_onbGender = btn.getAttribute(‘data-gender’) || ‘’;
+genderBtns.forEach(function(b) { b.classList.remove(‘selected’); });
+btn.classList.add(‘selected’);
+_onbCheck();
+});
+});
+
+// Class buttons
+var classBtns = document.querySelectorAll(’.class-btn’);
+classBtns.forEach(function(btn) {
+btn.addEventListener(‘click’, function() {
+_onbClass = btn.getAttribute(‘data-class’) || ‘’;
+classBtns.forEach(function(b) { b.classList.remove(‘selected’); });
+btn.classList.add(‘selected’);
+_onbCheck();
+});
+});
+
+// Start button
+var startBtn = document.getElementById(‘onb-start’);
+if (startBtn) {
+startBtn.addEventListener(‘click’, function() {
+_onbName = (document.getElementById(‘onb-name’) ? document.getElementById(‘onb-name’).value.trim() : ‘’);
+if (!_onbName || !_onbGender || !_onbClass) return;
+window._prefillName = _onbName;
+window._prefillClass = _onbClass;
+setNav(‘nav-home’);
+showScreen(‘s-home’);
+window.scrollTo(0, 0);
+});
+}
+}
